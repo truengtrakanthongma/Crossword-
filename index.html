@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossword ยกคำ รุ่นประถม</title>
+<meta name="claude:search" content="เกมครอสเวิร์ดภาษาอังกฤษแบบยกคำ กติการุ่นประถม กระดาน 11×11 เบี้ย 52 ตัว เล่นแข่งกับบอท 4 ระดับ พร้อมโค้ชสอนระหว่างเล่น บทเรียนทีละขั้น และโจทย์ฝึกคิดหาคำแต้มสูงสุด คล้าย Scrabble ใช้พจนานุกรม OWL2 ตรวจคำ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#11141b);--panel:light-dark(#ffffff,#1b2030);--ink:light-dark(#1b1d24,#eef0f5);--mute:light-dark(#5d6170,#a5abbd);--line:light-dark(#e2ddd0,#2c3346);--brand:#1d3f8f;--brand2:light-dark(#e7edfb,#1f2a4a);--acc:#ffcd3c;--bad:#c8322a;--good:#1f8a4c;--board:light-dark(#efe6cf,#cfc3a3);--cell:light-dark(#f8f1de,#ddd2b4);--tile:#f7dca2;--tileink:#2a1c08;--tw:#d9463b;--dw:#f2a7a0;--tl:#2f7fc1;--dl:#a9d4f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.tile,.btn{font-family:Prompt,Sarabun,system-ui,sans-serif}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}h3{font-size:17px;margin:0 0 6px}
+button{font-size:16px;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.acc{background:var(--acc);border-color:var(--acc);color:#1b1d24}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--brand);color:#fff}
+header .in{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;align-items:end;gap:6px 18px}
+header h1{font-size:clamp(24px,4vw,36px);line-height:1.05;margin:0 0 4px}
+header p{margin:0 0 10px;opacity:.85;font-size:15px;flex:1 1 260px}
+nav{max-width:1240px;margin:0 auto;padding:0 10px;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:12px 12px 0 0;font-family:Prompt;font-weight:600;opacity:.8;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header>
+  <div class="in"><h1>Crossword ยกคำ · รุ่นประถม</h1><p>กระดาน 11×11 · เบี้ย 52 ตัว · พจนานุกรม OWL2 · เล่นจริงกับบอท พร้อมโค้ชคอยสอนทุกตา</p></div>
+  <nav id="nav"><a href="#play" data-v="play">เล่นกับบอท</a><a href="#learn" data-v="learn">บทเรียน</a><a href="#puzzle" data-v="puzzle">โจทย์ฝึกคิด</a><a href="#rules" data-v="rules">กติกา</a></nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px}
+#loading{padding:40px 0;text-align:center;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;background:var(--board);padding:6px;border-radius:14px;box-shadow:0 6px 20px rgb(0 0 0/.12);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;border-radius:5px;background:var(--cell);display:grid;place-items:center;position:relative;font:600 clamp(9px,1.6vw,12px)/1 Prompt,sans-serif;color:#fff;cursor:pointer}
+.cell.tw{background:var(--tw)}.cell.dw{background:var(--dw);color:#7a1d15}.cell.tl{background:var(--tl)}.cell.dl{background:var(--dl);color:#0d4a75}.cell.st{background:var(--dw);color:#7a1d15;font-size:clamp(14px,2.6vw,20px)}
+.cell.cur{outline:3px solid var(--brand);outline-offset:-2px}
+.cell .arr{position:absolute;right:2px;bottom:1px;color:var(--brand);font-size:12px}
+.tile{width:100%;height:100%;border-radius:5px;background:var(--tile);color:var(--tileink);display:grid;place-items:center;position:relative;font-weight:700;font-size:clamp(15px,3.6vw,24px);line-height:1;box-shadow:inset 0 -3px 0 rgb(120 80 20/.35)}
+.tile small{position:absolute;right:3px;bottom:2px;font-size:clamp(8px,1.5vw,11px);font-weight:600}
+.tile.blank{color:#9a3b0a}
+.tile.choice{background:#f3cfe0}.tile .two{font-size:clamp(12px,2.6vw,18px);letter-spacing:-1px}
+.tile.new{background:#ffe680}.tile.placed{background:#fff3c4;box-shadow:0 0 0 2px var(--brand) inset}
+.tile.ghost{background:rgb(255 205 60/.55);border:2px dashed #b07c00}
+.tile.lift{opacity:.55;background:#e7cf98;outline:2px dashed var(--bad);outline-offset:-3px}
+.tile.fly{animation:fly .6s ease-in forwards}@keyframes fly{to{transform:translateY(-30px) scale(.6);opacity:0}}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin:8px 2px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.rackrow{display:flex;gap:10px;align-items:center;margin-top:12px}
+.rack{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;background:#7a5228;padding:8px;border-radius:12px;min-height:64px}
+.rack .tile{aspect-ratio:1;cursor:grab;touch-action:none}
+.rack .tile.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--acc)}
+.rack .tile.xsel{background:#ffd0c8;box-shadow:0 0 0 3px var(--bad)}
+.rack .slot{aspect-ratio:1;border-radius:5px;background:rgb(255 255 255/.08)}
+.preview{min-height:28px;margin:8px 2px 0;font-weight:600}
+.preview .bad{color:var(--bad)}.preview .ok{color:var(--good)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.drag{position:fixed;z-index:50;width:48px;height:48px;pointer-events:none;transform:translate(-50%,-60%)}
+</style>
+<main>
+<div id="loading">กำลังโหลดพจนานุกรม… <b id="lp">0</b> KB</div>
+
+<style>
+.scorebar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl{border-radius:14px;padding:10px 12px;background:var(--brand2);border:2px solid transparent}
+.pl.turn{border-color:var(--brand)}
+.pl .n{font-size:14px;color:var(--mute)}.pl .s{font:700 34px/1 Prompt}.pl .t{font:600 18px Prompt}.pl .t.neg{color:var(--bad)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.coach{border-left:6px solid var(--acc)}
+.coach .msg{font-size:16px}.coach .msg b{color:var(--brand)}
+:root[data-theme=dark] .coach .msg b{color:#9db8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .coach .msg b{color:#9db8ff}}
+.log{max-height:240px;overflow:auto;font-size:15px;margin:0;padding-left:34px}
+.log li{margin:2px 0}
+.trk{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;font:600 14px Prompt}
+.trk span{background:var(--brand2);border-radius:8px;text-align:center;padding:3px 0}.trk span.z{opacity:.3}
+.side{display:grid;gap:14px}
+.setrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label.opt{display:flex;gap:8px;align-items:center;min-height:44px}
+select,input[type=text]{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px;width:100%}
+input[type=checkbox]{width:22px;height:22px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.lvls button{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);min-height:64px}
+.lvls button.on{border-color:var(--brand);background:var(--brand2)}
+.lvls b{display:block;font-size:17px}.lvls span{font-size:13px;color:var(--mute);font-family:Sarabun}
+.movelist{font-size:15px;margin:6px 0 0;padding-left:20px}
+.chk{display:flex;gap:6px;margin-top:8px}.chk input{flex:1}
+</style>
+<section id="v-play" class="hide">
+  <div class="wrap">
+    <div>
+      <div class="board" id="board"></div>
+      <div class="key"><span><i style="background:var(--tw)"></i>คำ ×3</span><span><i style="background:var(--dw)"></i>คำ ×2</span><span><i style="background:var(--tl)"></i>อักษร ×3</span><span><i style="background:var(--dl)"></i>อักษร ×2</span><span>★ ช่องกลาง ตาแรกต้องผ่าน</span></div>
+      <div class="rackrow"><div class="rack" id="rack"></div></div>
+      <div class="preview" id="preview"></div>
+      <div class="ctrls">
+        <button class="btn pri" id="bPlay">ลงคำ</button>
+        <button class="btn" id="bRecall">เรียกคืน</button>
+        <button class="btn" id="bShuf">สับเบี้ย</button>
+        <button class="btn" id="bSwap">เปลี่ยนเบี้ย</button>
+        <button class="btn" id="bPass">ผ่าน</button>
+        <button class="btn" id="bChal">ชาเล้นจ์</button>
+        <button class="btn acc" id="bHint">คำใบ้</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card" id="setup">
+        <h2>ตั้งค่าเกมใหม่</h2>
+        <div class="lvls" id="lvls"></div>
+        <div class="setrow" style="margin-top:8px">
+          <label class="opt"><input type="checkbox" id="oCoach" checked> โค้ชสอนระหว่างเล่น</label>
+          <label class="opt"><input type="checkbox" id="oReal"> แบบแข่งจริง (ลงคำผิดได้ มีชาเล้นจ์)</label>
+          <label class="opt"><input type="checkbox" id="oLift" checked> ฝึกยกเบี้ยเอง</label>
+          <label class="opt"><input type="checkbox" id="oClock" checked> นาฬิกา 20 นาที/ฝั่ง</label>
+          <label class="opt"><input type="checkbox" id="oBingo" checked> โบนัสลงครบ 7 ตัว +50</label>
+          <label class="opt"><input type="checkbox" id="oPrem" checked> ใช้ช่องคูณ</label>
+        </div>
+        <label for="oSet" style="display:block;margin-top:8px;font-weight:600">ชุดเบี้ย (แก้ให้ตรงกับชุดของโรงเรียนได้)</label>
+        <input type="text" id="oSet" autocomplete="off" spellcheck="false">
+        <div id="setInfo" style="font-size:14px;color:var(--mute);margin-top:4px"></div>
+        <div class="ctrls"><button class="btn pri" id="bNew">เริ่มเกม</button><button class="btn" id="bSetDef">คืนค่าชุดเบี้ย</button></div>
+      </div>
+      <div class="card hide" id="game">
+        <div class="scorebar">
+          <div class="pl" id="p0"><div class="n">คุณ</div><div class="s" id="s0">0</div><div class="t" id="t0">20:00</div></div>
+          <div class="pl" id="p1"><div class="n" id="botname">บอท</div><div class="s" id="s1">0</div><div class="t" id="t1">20:00</div></div>
+        </div>
+        <div class="meta"><span>เบี้ยในถุง <b id="bag">0</b></span><span>ยกออกแล้ว <b id="used">0</b></span><span id="zero"></span></div>
+        <div class="ctrls"><button class="btn" id="bQuit">จบเกม / ตั้งค่าใหม่</button></div>
+      </div>
+      <div class="card coach" id="coach"><h3>โค้ช</h3><div class="msg" id="cmsg">เลือกระดับคู่แข่ง แล้วกด “เริ่มเกม”</div>
+        <div class="chk" id="chkbox"><input type="text" id="chkIn" placeholder="ตรวจคำ เช่น QI" autocomplete="off"><button class="btn" id="bChk">ตรวจ</button></div>
+        <div id="chkOut" style="margin-top:4px"></div>
+      </div>
+      <div class="card"><h3>บันทึกการเล่น</h3><ol class="log" id="log"></ol></div>
+      <div class="card"><h3>เบี้ยที่ยังไม่เห็น (ในถุง + แป้นคู่แข่ง)</h3><div class="trk" id="trk"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.lessons{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.lessons button{flex:none;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 14px;font-weight:600}
+.lessons button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.lessons button.done::after{content:" ✓";color:var(--good)}
+.lt{font-size:16px}.lt p{margin:0 0 8px}.lt .goal{background:var(--brand2);border-radius:12px;padding:10px 12px;font-weight:600;margin:8px 0}
+.res{margin-top:10px;font-size:16px}.res.ok{color:var(--good);font-weight:700}.res.no{color:var(--bad);font-weight:600}
+.stars{font-size:28px;color:#e0a800;letter-spacing:2px}
+</style>
+<section id="v-learn" class="hide">
+  <div class="lessons" id="lessonTabs"></div>
+  <div class="wrap">
+    <div>
+      <div class="board" id="lboard"></div>
+      <div class="rackrow"><div class="rack" id="lrack"></div></div>
+      <div class="preview" id="lpreview"></div>
+      <div class="ctrls"><button class="btn pri" id="lPlay">ลงคำ</button><button class="btn" id="lRecall">เรียกคืน</button><button class="btn" id="lShow">ดูเฉลย</button><button class="btn" id="lNext">บทต่อไป</button></div>
+    </div>
+    <div class="card lt"><h2 id="lTitle"></h2><div id="lText"></div><div class="res" id="lRes"></div></div>
+  </div>
+</section>
+
+<section id="v-puzzle" class="hide">
+  <div class="wrap">
+    <div>
+      <div class="board" id="pboard"></div>
+      <div class="rackrow"><div class="rack" id="prack"></div></div>
+      <div class="preview" id="ppreview"></div>
+      <div class="ctrls"><button class="btn pri" id="pPlay">ส่งคำตอบ</button><button class="btn" id="pRecall">เรียกคืน</button><button class="btn" id="pShuf">สับเบี้ย</button><button class="btn" id="pShow">ดูเฉลย</button><button class="btn acc" id="pNext">โจทย์ใหม่</button></div>
+    </div>
+    <div class="card lt">
+      <h2>หาคำที่ได้แต้มสูงสุด</h2>
+      <p>บนกระดานมีคำหลัก 1 คำ ใช้เบี้ยในแป้นต่อยาวหรือไขว้ผ่านคำนั้นให้ได้แต้มมากที่สุด แอปจะบอกว่าได้กี่เปอร์เซ็นต์ของคำตอบที่ดีที่สุด</p>
+      <div class="setrow"><label class="opt">ระดับ <select id="pLvl"><option value="0">ง่าย · เทียบกับคำพื้นฐาน</option><option value="1">ยาก · เทียบกับทุกคำใน OWL2</option></select></label></div>
+      <div class="goal" id="pGoal"></div>
+      <div class="res" id="pRes"></div>
+      <p style="color:var(--mute);margin-top:10px">ทำแล้ว <b id="pCnt">0</b> ข้อ · ได้ 3 ดาว <b id="pTop">0</b> ข้อ</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.rules ul{margin:0;padding-left:20px}.rules li{margin:4px 0}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.dist{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;font:600 14px Prompt}
+.dist span{background:var(--brand2);border-radius:8px;padding:4px 6px;text-align:center}
+</style>
+<section id="v-rules" class="hide">
+  <div class="rules">
+    <div class="card"><h2>หัวใจของเกมยกคำ</h2><ul>
+      <li>บนกระดานมี <b>คำหลักได้คำเดียว</b> เสมอ</li>
+      <li>คำใหม่ต้องใช้ตัวอักษรของคำเดิม <b>อย่างน้อย 1 ตัว</b></li>
+      <li><b>ต่อยาว:</b> คำเดิมต้องอยู่ติดกันครบในคำใหม่ เช่น CAT → SCATS ไม่มีเบี้ยถูกยก</li>
+      <li><b>ไขว้:</b> ใช้อักษร 1 ตัวของคำเดิม วางแนวตั้งฉาก เช่น CARTS → MAP ผ่าน A แล้วยก C R T S ออก</li>
+      <li>แทรกกลางคำเดิมไม่ได้ (CAT → CHAT ทำไม่ได้)</li>
+      <li><b>ฝ่ายตรงข้าม</b> เป็นคนยกเบี้ยคำเก่าที่ไม่อยู่ในคำใหม่ออก การยกออกคือการยอมรับคำ เบี้ยที่ยกออกถือว่าใช้แล้ว</li>
+    </ul></div>
+    <div class="card"><h2>แต้ม</h2><ul>
+      <li>แต้ม = ผลรวมค่าเบี้ยของคำใหม่</li>
+      <li>ช่องคูณนับเฉพาะ <b>เบี้ยที่วางใหม่</b> ตานั้น</li>
+      <li>ตัวว่าง (Blank) แทนตัวอะไรก็ได้ ค่า 0 แต้ม</li><li>ตัวเลือก เช่น Q/Y ต้องเลือกว่าจะเป็นตัวไหนตอนวาง ได้แต้มตามตัวที่เลือก (หรือตามแต้มที่ตั้งไว้ในชุดเบี้ย)</li>
+      <li>ลงครบ 7 ตัวในตาเดียว +50 (ปิดได้ในตั้งค่า)</li>
+      <li>จบแบบลงหมด: ถุงหมด และฝ่ายหนึ่งลงหมดแป้น ได้แต้มเบี้ยที่อีกฝ่ายเหลือ ×2</li>
+      <li>จบแบบตัน: 0 แต้มติดกัน 6 ครั้ง (ฝั่งละ 3) แต้มเหลือหักลบกัน ผลต่างให้ฝ่ายที่เหลือน้อยกว่า</li>
+    </ul></div>
+    <div class="card"><h2>เวลาและชาเล้นจ์</h2><ul>
+      <li>ฝั่งละ 20 นาที นาฬิกาติดลบได้ เกินเวลาหักนาทีละ 10 แต้ม เศษวินาทีปัดขึ้น</li>
+      <li>ชาเล้นจ์แบบ Double: คำถูก ฝ่ายที่ชาเล้นจ์เสีย 1 เทิร์น · คำผิด ฝ่ายที่ลงยกเบี้ยกลับ ไม่ได้แต้ม</li>
+      <li>เปลี่ยนเบี้ยได้เมื่อถุงยังมีอย่างน้อย 7 ตัว</li>
+      <li>ผลต่างแต้มสูงสุดต่อเกมรุ่นประถมนับไม่เกิน 100</li>
+    </ul></div>
+    <div class="card"><h2>ค่าแต้มเบี้ยและจำนวนในชุด</h2><div class="dist" id="dist"></div>
+      <p class="note">จำนวนเบี้ยแต่ละตัวและตำแหน่งช่องคูณในแอปนี้เป็นชุดตัวอย่าง 52 ตัวสำหรับฝึก (มีตัวว่าง 2 ตัวและตัวเลือก Q/Y) แก้ชุดเบี้ยได้ในหน้าตั้งค่าเกม ให้ตรงกับชุดที่ใช้แข่งจริง พจนานุกรมในแอปคือ OWL2 ซึ่งใกล้เคียง OWL2.1 ที่ใช้แข่งมาก</p></div>
+  </div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;z-index:60;padding:16px}
+.modal .box{background:var(--panel);color:var(--ink);border-radius:16px;padding:16px;max-width:460px;width:100%}
+.az{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.az button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(--tileink);font:700 18px Prompt}
+</style>
+<div class="modal hide" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+{
+// ---------- constants ----------
+const N=11,C=5,RACK=7;
+const VAL={A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10,'?':0};
+const DEFSET='A5 B1 C1 D2 E6 F1 G1 H1 I4 J1 K1 L2 M1 N3 O4 P1 R3 S2 T3 U2 V1 W1 X1 Z1 Q/Y1 ?2';
+let DIST={},FIX={};
+function parseSet(str){const d={},f={};let bad=[];for(const tok of str.toUpperCase().split(/[\s,]+/).filter(Boolean)){const m=tok.match(/^([A-Z](?:\/[A-Z])*|\?)[×X*]?(\d+)(?:=(\d+))?$/);if(!m){bad.push(tok);continue}d[m[1]]=(d[m[1]]||0)+ +m[2];if(m[3]!=null)f[m[1]]=+m[3]}return{d,f,bad,total:Object.values(d).reduce((a,b)=>a+b,0)}}
+const isCh=x=>x.length>1&&x.includes('/');
+const tv=o=>o==='?'?0:FIX[o]!=null?FIX[o]:isCh(o)?Math.max(...o.split('/').map(l=>VAL[l])):VAL[o];
+const PREM=["T..d...d..T",".D...t...D.","..D.d.d.D..","d..D...D..d","..d.....d..",".t...*...t.","..d.....d..","d..D...D..d","..D.d.d.D..",".D...t...D.","T..d...d..T"];
+const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const VOW=new Set("AEIOU");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let opt={coach:true,real:false,lift:true,clock:true,bingo:true,prem:true,lvl:1,set:DEFSET};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('cw-opt')||'{}'))}catch(e){}
+{const P0=parseSet(opt.set||DEFSET);if(P0.total<14){opt.set=DEFSET}const P1=parseSet(opt.set);DIST=P1.d;FIX=P1.f}
+const saveOpt=()=>{try{localStorage.setItem('cw-opt',JSON.stringify(opt))}catch(e){}};
+function prem(r,c){if(!opt.prem)return r===C&&c===C?'*':'.';return PREM[r][c]}
+function mult(r,c){const p=prem(r,c);return {lm:p==='t'?3:p==='d'?2:1,wm:p==='T'?3:(p==='D'||p==='*')?2:1}}
+
+// ---------- dictionary ----------
+let WORDS=[],LEN,CNT,COM,DICT=new Set(),COMSET=new Set();
+function buildDict(txt,ctxt){
+  WORDS=txt.split('\n').filter(Boolean);DICT=new Set(WORDS);
+  COMSET=new Set(ctxt.split('\n').filter(Boolean));
+  const n=WORDS.length;LEN=new Uint8Array(n);CNT=new Uint8Array(n*26);COM=new Uint8Array(n);
+  for(let i=0;i<n;i++){const w=WORDS[i];LEN[i]=w.length;if(COMSET.has(w))COM[i]=1;for(let j=0;j<w.length;j++)CNT[i*26+w.charCodeAt(j)-65]++}
+}
+const isWord=w=>DICT.has(w);
+
+// ---------- core move logic ----------
+// main = {w:'CAT', r, c, d:'H'|'V', b:[bool]}  (b: blank flags)
+function cellsOf(m){if(!m)return[];return [...m.w].map((l,i)=>{const b=!!(m.b&&m.b[i]);return{r:m.d==='H'?m.r:m.r+i,c:m.d==='H'?m.c+i:m.c,l,b,o:m.o&&m.o[i]||(b?'?':l)}})}
+function tval(t){if(t.b)return 0;if(t.o&&isCh(t.o))return FIX[t.o]!=null?FIX[t.o]:VAL[t.l];return VAL[t.l]}
+function scoreTiles(ts){let s=0,wm=1,nn=0;for(const t of ts){const v=tval(t);if(t.n){const m=mult(t.r,t.c);s+=v*m.lm;wm*=m.wm;nn++}else s+=v}return s*wm+(opt.bingo&&nn===RACK?50:0)}
+function rackCounts(rack){const h=new Array(26).fill(0);let b=0;for(const l of rack){if(l==='?')b++;else h[l.charCodeAt(0)-65]++}return{h,b}}
+// build a move given word, start, dir, set of board-index positions (indexes in word that come from board)
+function mkMove(w,r,c,d,fromBoard,main,rack,type){
+  const {h}=rackCounts(rack);const need=new Array(26).fill(0);
+  const ts=[...w].map((l,i)=>({r:d==='H'?r:r+i,c:d==='H'?c+i:c,l,n:!fromBoard.has(i),b:false}));
+  const mc=main?cellsOf(main):[];
+  for(const t of ts){if(!t.n){const o=mc.find(x=>x.r===t.r&&x.c===t.c);t.b=o?o.b:false;t.o=o?o.o:t.l}else need[t.l.charCodeAt(0)-65]++}
+  for(let k=0;k<26;k++){let def=need[k]-h[k];if(def>0){const L=AZ[k];const cand=ts.filter(t=>t.n&&t.l===L).sort((a,b)=>mult(a.r,a.c).lm-mult(b.r,b.c).lm);for(let i=0;i<def;i++)cand[i].b=true}}
+  const used=new Set(ts.filter(t=>!t.n).map(t=>t.r*N+t.c));
+  const lifted=mc.filter(x=>!used.has(x.r*N+x.c));
+  return {w,r,c,d,type,tiles:ts,lifted,score:scoreTiles(ts),nNew:ts.filter(t=>t.n).length};
+}
+function assignO(ts,rack){const pool=[...rack];for(const t of ts){if(!t.n)continue;if(t.b){t.o='?';const i=pool.indexOf('?');if(i>=0)pool.splice(i,1);continue}
+  let i=pool.indexOf(t.l);if(i<0)i=pool.findIndex(x=>isCh(x)&&x.split('/').includes(t.l));if(i<0){i=pool.indexOf('?');t.b=true;t.o='?'}else t.o=pool[i];if(i>=0)pool.splice(i,1)}}
+function gen(main,rack,commonOnly){const ch=rack.filter(isCh);const plain=rack.filter(x=>!isCh(x));
+  let combos=[[]];for(const c of ch)combos=combos.flatMap(a=>c.split('/').map(l=>[...a,l]));
+  const map=new Map();for(const cb of combos)for(const m of genRaw(main,[...plain,...cb],commonOnly)){const k=m.w+'|'+m.r+'|'+m.c+'|'+m.d+'|'+m.tiles.map(t=>t.b?1:0).join('');if(!map.has(k))map.set(k,m)}
+  const out=[...map.values()];for(const m of out){assignO(m.tiles,rack);m.score=scoreTiles(m.tiles)}return out}
+function genRaw(main,rack,commonOnly){
+  const {h,b}=rackCounts(rack);const out=[];const nr=rack.length;const n=WORDS.length;
+  if(!main){
+    for(let i=0;i<n;i++){const L=LEN[i];if(L>nr||L<2)continue;if(commonOnly&&!COM[i])continue;let D=0;for(let k=0;k<26;k++){const x=CNT[i*26+k]-h[k];if(x>0)D+=x}if(D>b)continue;
+      const w=WORDS[i];for(const d of['H','V'])for(let s=C-L+1;s<=C;s++){if(s<0||s+L>N)continue;out.push(mkMove(w,d==='H'?C:s,d==='H'?s:C,d,new Set(),null,rack,'first'))}}
+    return out;
+  }
+  const O=main.w,ol=O.length;const oc=new Array(26).fill(0);for(const l of O)oc[l.charCodeAt(0)-65]++;
+  const oStart=main.d==='H'?main.c:main.r;const oEnd=oStart+ol-1;
+  const distinct=[...new Set(O)];
+  for(let i=0;i<n;i++){const L=LEN[i];if(commonOnly&&!COM[i])continue;const w=WORDS[i];const base=i*26;
+    // extension
+    if(L>ol&&L<=ol+nr){let k=w.indexOf(O);if(k>=0){let D=0,ok=true;for(let q=0;q<26;q++){const x=CNT[base+q]-oc[q];if(x<0){ok=false;break}const y=x-h[q];if(y>0)D+=y}
+      if(ok&&D<=b){while(k>=0){const st=oStart-k;if(st>=0&&st+L<=N){const fb=new Set();for(let j=0;j<ol;j++)fb.add(k+j);out.push(mkMove(w,main.d==='H'?main.r:st,main.d==='H'?st:main.c,main.d,fb,main,rack,'ext'))}k=w.indexOf(O,k+1)}}}}
+    // crossing
+    if(L>=2&&L<=nr+1){let D=0;for(let q=0;q<26;q++){const y=CNT[base+q]-h[q];if(y>0)D+=y}if(D>b+1)continue;
+      for(const Lt of distinct){const q=Lt.charCodeAt(0)-65;if(!CNT[base+q])continue;const dL=D-(CNT[base+q]>h[q]?1:0);if(dL>b)continue;
+        for(let j=0;j<L;j++){if(w[j]!==Lt)continue;for(let oi=0;oi<ol;oi++){if(O[oi]!==Lt)continue;
+          const d=main.d==='H'?'V':'H';let r,c;
+          if(main.d==='H'){c=main.c+oi;r=main.r-j;if(r<0||r+L>N)continue}else{r=main.r+oi;c=main.c-j;if(c<0||c+L>N)continue}
+          out.push(mkMove(w,r,c,d,new Set([j]),main,rack,'cross'))}}}}
+  }
+  return out;
+}
+// analyze a set of placed tiles [{r,c,l,b}] against main
+function analyze(main,placed){
+  if(!placed.length)return{err:''};
+  const mc=cellsOf(main);const grid=new Map();for(const x of mc)grid.set(x.r*N+x.c,{...x,n:false});for(const p of placed)grid.set(p.r*N+p.c,{...p,n:true});
+  const rows=new Set(placed.map(p=>p.r)),cols=new Set(placed.map(p=>p.c));
+  const dirs=[];if(rows.size===1)dirs.push('H');if(cols.size===1)dirs.push('V');
+  if(!dirs.length)return{err:'เบี้ยที่วางต้องอยู่แถวเดียวกันหรือคอลัมน์เดียวกัน'};
+  let best=null;
+  for(const d of dirs){const p0=placed[0];const step=(r,c,k)=>d==='H'?[r,c+k]:[r+k,c];
+    let [r,c]=[p0.r,p0.c];while(true){const [a,bb]=step(r,c,-1);if(a<0||bb<0||!grid.has(a*N+bb))break;r=a;c=bb}
+    const ts=[];let [x,y]=[r,c];while(x<N&&y<N&&grid.has(x*N+y)){ts.push(grid.get(x*N+y));[x,y]=step(x,y,1)}
+    const allIn=placed.every(p=>ts.some(t=>t.r===p.r&&t.c===p.c));
+    const cand={d,r,c,ts,allIn,mainIn:ts.filter(t=>!t.n).length};
+    if(!best||(cand.allIn&&cand.ts.length>=2&&(!best.allIn||best.ts.length<2||cand.mainIn>best.mainIn)))best=cand}
+  if(!best.allIn)return{err:'เบี้ยต้องเรียงติดกัน ห้ามเว้นช่องว่าง'};
+  if(best.ts.length<2)return{err:main?'วางให้ติดกับคำบนกระดาน':'คำต้องยาวอย่างน้อย 2 ตัว'};
+  const w=best.ts.map(t=>t.l).join('');
+  let type;
+  if(!main){if(!best.ts.some(t=>t.r===C&&t.c===C))return{err:'ตาแรกต้องวางผ่านช่องดาวกลางกระดาน',w};type='first'}
+  else{if(!best.mainIn)return{err:'ต้องใช้ตัวอักษรของคำเดิมอย่างน้อย 1 ตัว (ต่อยาวหรือไขว้)',w};type=best.d===main.d?'ext':'cross'}
+  const used=new Set(best.ts.filter(t=>!t.n).map(t=>t.r*N+t.c));
+  const lifted=mc.filter(x=>!used.has(x.r*N+x.c));
+  return{w,r:best.r,c:best.c,d:best.d,type,tiles:best.ts,lifted,score:scoreTiles(best.ts),nNew:placed.length,valid:isWord(w)};
+}
+const typeTh=t=>t==='ext'?'ต่อยาว':t==='cross'?'ไขว้':'ตาแรก';
+function moveDesc(m){let s=`<b>${esc(m.w)}</b> ${m.score} แต้ม · ${typeTh(m.type)}`;if(m.type==='cross'){const via=m.tiles.find(t=>!t.n);s+=` ผ่าน ${esc(via.l)}`}if(m.lifted&&m.lifted.length)s+=` · ยก ${esc(m.lifted.map(x=>x.l).join(' '))}`;return s}
+function extInfo(w,r,c,d){
+  const st=d==='H'?c:r,en=st+w.length-1;let n=0;const ex=[];
+  for(let i=0;i<WORDS.length;i++){const L=LEN[i];if(L<=w.length||L>w.length+7)continue;const x=WORDS[i];let k=x.indexOf(w);while(k>=0){if(k<=st&&L-k-w.length<=N-1-en){n++;if(COM[i]&&ex.length<4&&!ex.includes(x))ex.push(x);break}k=x.indexOf(w,k+1)}}
+  if(ex.length<3)for(let i=0;i<WORDS.length&&ex.length<3;i++){const x=WORDS[i];if(x.length>w.length&&x.length<=w.length+3&&x.includes(w)&&!ex.includes(x))ex.push(x)}
+  return{n,ex};
+}
+function leaveVal(arr){let v=0;const c={};for(const l of arr)c[l]=(c[l]||0)+1;
+  for(const l in c){const k=c[l];if(isCh(l)){v+=1.5+(k-1)*-2;continue}const base={'?':7,S:3,E:1.5,A:.5,I:.3,O:.2,R:1,T:.8,N:.6,L:.5,D:.5,H:.3,C:.2,M:.2,P:.1,U:-1.5,V:-2.5,W:-1.5,Q:-7,J:-1.5,X:0,Z:-.5,K:-.5,F:-.5,B:-.8,G:-1,Y:-.5}[l]??0;v+=base+(k-1)*(VOW.has(l)?-3:-2.2)}
+  if(c.Q&&c.U)v+=4;const vw=arr.filter(l=>VOW.has(l)).length;v-=1.4*Math.abs(vw-Math.round(arr.length*.4));return v}
+function rackLeft(rack,m){const r=[...rack];for(const t of m.tiles)if(t.n){const i=r.indexOf(t.o||(t.b?'?':t.l));if(i>=0)r.splice(i,1)}return r}
+
+// ---------- shared board/rack UI ----------
+function boardEl(el,onCell){el.innerHTML='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=document.createElement('div');d.className='cell';d.dataset.r=r;d.dataset.c=c;el.appendChild(d)}el.addEventListener('click',e=>{const t=e.target.closest('.cell');if(t)onCell(+t.dataset.r,+t.dataset.c,e)})}
+function tileHTML(l,b,cls='',o){const v=b?'':o&&isCh(o)?tv(o):VAL[l]??'';return `<div class="tile ${b?'blank':''} ${o&&isCh(o)?'choice':''} ${cls}">${esc(l)}<small>${v}</small></div>`}
+function rackTile(l){return isCh(l)?`<span class="two">${esc(l)}</span><small>${FIX[l]!=null?FIX[l]:''}</small>`:l==='?'?'?<small></small>':`${esc(l)}<small>${VAL[l]}</small>`}
+function paintBoard(el,S){ // S: {main, placed, ghost, newSet, liftSet, cur}
+  const map=new Map();for(const x of cellsOf(S.main))map.set(x.r*N+x.c,{...x,cls:S.newSet&&S.newSet.has(x.r*N+x.c)?'new':''});
+  if(S.liftT)for(const x of S.liftT)map.set(x.r*N+x.c,{...x,cls:'lift'});
+  for(const p of S.placed||[])map.set(p.r*N+p.c,{...p,cls:'placed'});
+  if(S.ghost)for(const g of S.ghost)if(!map.has(g.r*N+g.c))map.set(g.r*N+g.c,{...g,cls:'ghost'});
+  [...el.children].forEach(cell=>{const r=+cell.dataset.r,c=+cell.dataset.c;const k=r*N+c;const p=prem(r,c);cell.className='cell'+({T:' tw',D:' dw',t:' tl',d:' dl','*':' st'}[p]||'');const t=map.get(k);
+    if(t)cell.innerHTML=tileHTML(t.l,t.b,t.cls,t.o);else cell.innerHTML=p==='*'?'★':(p==='.'?'':(p==='T'||p==='D'?'คำ<br>':'')+'×'+({T:3,D:2,t:3,d:2}[p]));
+    if(S.cur&&S.cur.r===r&&S.cur.c===c&&!t){cell.classList.add('cur');cell.insertAdjacentHTML('beforeend',`<span class="arr">${S.cur.d==='H'?'→':'↓'}</span>`)}})
+}
+// generic placement controller for a board+rack
+function Placer(boardId,rackId,previewId,get){
+  const P={placed:[],sel:-1,cur:null,xmode:false,xsel:new Set(),order:[]};
+  const bEl=$(boardId),rEl=$(rackId),pv=$(previewId);
+  P.avail=()=>{const g=get();const used=P.placed.map(p=>p.ri);return g.rack.map((l,i)=>({l,i})).filter(x=>!used.includes(x.i))};
+  P.render=()=>{const g=get();paintBoard(bEl,{main:g.main,placed:P.placed,ghost:g.ghost,newSet:g.newSet,liftT:g.liftT,cur:P.cur});
+    const used=new Set(P.placed.map(p=>p.ri));rEl.innerHTML=g.rack.map((l,i)=>used.has(i)?'<div class="slot"></div>':`<div class="tile ${l==='?'?'blank':''} ${isCh(l)?'choice':''} ${P.sel===i?'sel':''} ${P.xsel.has(i)?'xsel':''}" data-i="${i}">${rackTile(l)}</div>`).join('')+'<div class="slot"></div>'.repeat(Math.max(0,RACK-g.rack.length));
+    P.preview()};
+  P.preview=()=>{const g=get();if(!pv)return;if(P.xmode){pv.innerHTML='แตะเบี้ยที่จะเปลี่ยน แล้วกด “ยืนยันเปลี่ยน”';return}if(!P.placed.length){pv.innerHTML=g.idle||'';return}const a=analyze(g.main,P.placed);
+    if(a.err)pv.innerHTML=`<span class="bad">${esc(a.err)}</span>`;else pv.innerHTML=`${esc(a.w)} · ${a.score} แต้ม · ${typeTh(a.type)}`+(g.showValid?(a.valid?' <span class="ok">✓ มีในพจนานุกรม</span>':' <span class="bad">✗ ไม่มีในพจนานุกรม</span>'):'')+(a.lifted.length?` · จะถูกยก ${esc(a.lifted.map(x=>x.l).join(' '))}`:'')};
+  const occupied=(r,c)=>{const g=get();return cellsOf(g.main).some(x=>x.r===r&&x.c===c)||P.placed.some(p=>p.r===r&&p.c===c)};
+  P.put=(ri,r,c)=>{const g=get();const l=g.rack[ri];if(l==='?'){pickLetter(L=>{P.placed.push({r,c,l:L,b:true,ri,o:'?'});P.sel=-1;P.render()});return}if(isCh(l)){pickLetter(L=>{P.placed.push({r,c,l:L,b:false,ri,o:l});P.sel=-1;P.render()},l.split('/'));return}P.placed.push({r,c,l,b:false,ri,o:l});P.sel=-1;P.render()};
+  P.onCell=(r,c)=>{const g=get();if(g.lock)return;if(g.onCellExtra&&g.onCellExtra(r,c))return;const pi=P.placed.findIndex(p=>p.r===r&&p.c===c);if(pi>=0){P.placed.splice(pi,1);P.render();return}if(occupied(r,c))return;
+    if(P.sel>=0){P.put(P.sel,r,c);return}if(P.cur&&P.cur.r===r&&P.cur.c===c)P.cur.d=P.cur.d==='H'?'V':'H';else P.cur={r,c,d:P.cur?.d||'H'};P.render()};
+  boardEl(bEl,P.onCell);
+  // rack: tap or drag
+  let drag=null;
+  rEl.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||get().lock)return;const i=+t.dataset.i;drag={i,x:e.clientX,y:e.clientY,moved:false,ghost:null};t.setPointerCapture?.(e.pointerId)});
+  rEl.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;const g=get();const l=g.rack[drag.i];drag.ghost=document.createElement('div');drag.ghost.className='drag';drag.ghost.innerHTML=`<div class="tile ${isCh(l)?'choice':''}">${rackTile(l)}</div>`;document.body.appendChild(drag.ghost)}if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px'}});
+  const end=e=>{if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();
+    if(d.moved){const el=document.elementFromPoint(e.clientX,e.clientY);const cell=el&&el.closest&&el.closest('.cell');if(cell&&bEl.contains(cell)){const r=+cell.dataset.r,c=+cell.dataset.c;if(!occupied(r,c))P.put(d.i,r,c)}return}
+    if(P.xmode){P.xsel.has(d.i)?P.xsel.delete(d.i):P.xsel.add(d.i);P.render();return}
+    if(P.cur&&!occupied(P.cur.r,P.cur.c)){const {r,c}=P.cur;P.put(d.i,r,c);advance();return}
+    P.sel=P.sel===d.i?-1:d.i;P.render()};
+  rEl.addEventListener('pointerup',end);rEl.addEventListener('pointercancel',()=>{if(drag&&drag.ghost)drag.ghost.remove();drag=null});
+  function advance(){if(!P.cur)return;let {r,c,d}=P.cur;do{if(d==='H')c++;else r++}while(r<N&&c<N&&occupied(r,c));if(r>=N||c>=N)P.cur=null;else P.cur={r,c,d};P.render()}
+  P.key=e=>{const g=get();if(g.lock||P.xmode)return false;const k=e.key.toUpperCase();
+    if(/^[A-Z]$/.test(k)&&P.cur){const av=P.avail();let x=av.find(a=>a.l===k)||av.find(a=>isCh(a.l)&&a.l.split('/').includes(k));if(x){const {r,c}=P.cur;P.placed.push({r,c,l:k,b:false,ri:x.i,o:x.l});advance();return true}x=av.find(a=>a.l==='?');if(x){const {r,c}=P.cur;P.placed.push({r,c,l:k,b:true,ri:x.i,o:'?'});advance();return true}return true}
+    if(e.key==='Backspace'&&P.placed.length){const p=P.placed.pop();P.cur={r:p.r,c:p.c,d:P.cur?.d||'H'};P.render();return true}
+    if(e.key==='Escape'){P.recall();return true}return false};
+  P.recall=()=>{P.placed=[];P.sel=-1;P.cur=null;P.render()};
+  P.shuffle=()=>{const g=get();P.recall();for(let i=g.rack.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[g.rack[i],g.rack[j]]=[g.rack[j],g.rack[i]]}P.render()};
+  return P;
+}
+function pickLetter(cb,opts){$('mbox').innerHTML=(opts?'<h3>ตัวเลือกนี้ใช้เป็นตัวไหน?</h3>':'<h3>เบี้ยว่างนี้แทนตัวอะไร?</h3>')+'<div class="az">'+(opts||[...AZ]).map(l=>`<button data-l="${l}">${l}</button>`).join('')+'</div><div class="ctrls"><button class="btn" data-l="">ยกเลิก</button></div>';$('modal').classList.remove('hide');
+  $('mbox').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('modal').classList.add('hide');if(b.dataset.l)cb(b.dataset.l)}}
+function info(html,btn='ตกลง'){$('mbox').innerHTML=html+`<div class="ctrls"><button class="btn pri" id="mOk">${btn}</button></div>`;$('modal').classList.remove('hide');$('mbox').onclick=e=>{if(e.target.id==='mOk')$('modal').classList.add('hide')}}
+
+// ---------- GAME ----------
+const LV=[{n:'มือใหม่',d:'ลงคำง่าย ๆ คำสั้น เหมาะเริ่มต้น'},{n:'ฝึกหัด',d:'ใช้คำพื้นฐาน เลือกคำแต้มกลาง ๆ'},{n:'เก่ง',d:'หาคำแต้มสูงสุดจากทั้งพจนานุกรม'},{n:'แชมป์',d:'แต้มสูง เก็บเบี้ยดี และคุมกระดานให้ต่อยาก'}];
+let G=null;
+function newBag(){const b=[];for(const l in DIST)for(let i=0;i<DIST[l];i++)b.push(l);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function draw(rack){while(rack.length<RACK&&G.bag.length)rack.push(G.bag.pop())}
+function newGame(){G={bag:newBag(),racks:[[],[]],score:[0,0],time:[1200,1200],turn:Math.random()<.5?0:1,main:null,zeros:0,used:[],log:[],over:false,lvl:opt.lvl,last:null,pendingLift:null,cache:null,hintStep:0,lastBy:-1};
+  draw(G.racks[0]);draw(G.racks[1]);$('setup').classList.add('hide');$('game').classList.remove('hide');$('botname').textContent='บอท · '+LV[G.lvl].n;
+  addLog(`เริ่มเกม · ${G.turn===0?'คุณ':'บอท'}เริ่มก่อน`);coach(G.turn===0?'ตาแรกของคุณ: วางคำผ่าน ★ กลางกระดาน เคล็ดลับ: คำแรกไม่ต้องยาว เลือกคำที่ <b>ต่อยาก</b> และเก็บ S ไว้ก่อน':'บอทเริ่มก่อน รอดูคำแรกนะ');startTurn()}
+function addLog(h){G.log.push(h);$('log').innerHTML=G.log.map(x=>`<li>${x}</li>`).join('');$('log').scrollTop=1e6}
+function coach(h){$('cmsg').innerHTML=h}
+const gp=Placer('board','rack','preview',()=>({main:G?.main||null,rack:G?G.racks[0]:[],ghost:G?.ghost,newSet:G?.newSet,liftT:G?.pendingLift?.tiles,lock:!G||G.over||G.turn!==0||G.busy,showValid:!!(G&&opt.coach&&!opt.real),idle:G&&!G.over?(G.pendingLift?'แตะเบี้ยคำเก่าที่ต้องยกออก (มีเส้นประสีแดง)':G.turn===0?'ตาคุณ · แตะเบี้ยแล้วแตะช่อง หรือแตะช่องแล้วพิมพ์ตัวอักษร':'บอทกำลังคิด…'):'',onCellExtra:liftTap}));
+function liftTap(r,c){if(!G||!G.pendingLift)return false;const pl=G.pendingLift;const i=pl.tiles.findIndex(t=>t.r===r&&t.c===c);
+  if(i>=0){const t=pl.tiles.splice(i,1)[0];G.used.push(t.o);if(!pl.tiles.length){G.pendingLift=null;coach(pl.after);G.ghost=null}else coach(`ยกถูกต้อง! เหลืออีก ${pl.tiles.length} ตัว`);gp.render();updUI();return true}
+  if(cellsOf(G.main).some(x=>x.r===r&&x.c===c)){coach('ตัวนี้เป็นส่วนหนึ่งของ <b>คำใหม่</b> ห้ามยก · ยกเฉพาะตัวที่มีเส้นประสีแดง');return true}return true}
+function updUI(){if(!G)return;$('s0').textContent=G.score[0];$('s1').textContent=G.score[1];$('bag').textContent=G.bag.length;$('used').textContent=G.used.length;
+  for(const i of[0,1]){const t=G.time[i];const a=Math.abs(t);$('t'+i).textContent=opt.clock?(t<0?'−':'')+Math.floor(a/60)+':'+String(Math.floor(a%60)).padStart(2,'0'):'';$('t'+i).classList.toggle('neg',t<0);$('p'+i).classList.toggle('turn',!G.over&&G.turn===i)}
+  $('zero').textContent=G.zeros?`0 แต้มติดกัน ${G.zeros}/6`:'';
+  const myTurn=!G.over&&G.turn===0&&!G.busy&&!G.pendingLift;
+  for(const b of['bPlay','bRecall','bShuf','bPass'])$(b).disabled=!myTurn;$('bSwap').disabled=!myTurn||G.bag.length<RACK;$('bHint').disabled=!myTurn||!opt.coach;$('bHint').classList.toggle('hide',!opt.coach);
+  $('bChal').disabled=!(myTurn&&G.lastBy===1&&G.last&&!gp.placed.length);$('bChal').classList.toggle('hide',!opt.real);$('chkbox').classList.toggle('hide',!opt.coach);
+  // tracker
+  const unseen={...DIST};const dec=l=>{if(l in unseen)unseen[l]--};for(const x of cellsOf(G.main))dec(x.o);if(G.pendingLift)for(const x of G.pendingLift.tiles)dec(x.o);for(const l of G.used)if(l)dec(l);for(const l of G.racks[0])dec(l);
+  $('trk').innerHTML=Object.keys(DIST).map(l=>`<span class="${unseen[l]>0?'':'z'}">${esc(l==='?'?'ว่าง':l)} ${unseen[l]}</span>`).join('')}
+let tick=null;
+function startTurn(){if(G.over)return;G.hintStep=0;G.ghost=null;G.cache=null;updUI();gp.render();
+  if(G.turn===1){G.busy=true;updUI();gp.render();setTimeout(botTurn,700+Math.random()*1300)}
+  else{G.busy=false;if(opt.coach&&!G.pendingLift)setTimeout(()=>{if(G&&G.turn===0&&!G.over){G.cache=gen(G.main,G.racks[0],false).sort((a,b)=>b.score-a.score);if(!G.cache.length)coach('ตานี้ไม่มีคำที่ลงได้เลย ลอง <b>เปลี่ยนเบี้ย</b> (ถ้าถุงมีอย่างน้อย 7 ตัว) หรือ <b>ผ่าน</b>')}},30)}
+  clearInterval(tick);let lastT=performance.now();tick=setInterval(()=>{const now=performance.now();if(G&&!G.over&&opt.clock&&!document.hidden)G.time[G.turn]-= (now-lastT)/1000;lastT=now;if(G)updUI()},250)}
+function applyMove(m,who){
+  // remove tiles from rack
+  const rack=G.racks[who];for(const t of m.tiles)if(t.n){const i=rack.indexOf(t.o||(t.b?'?':t.l));if(i>=0)rack.splice(i,1)}
+  const lifted=m.lifted.map(x=>x.o);
+  G.main={w:m.w,r:m.r,c:m.c,d:m.d,b:m.tiles.map(t=>t.b),o:m.tiles.map(t=>t.o||(t.b?'?':t.l))};G.score[who]+=m.score;G.zeros=0;G.last=m;G.lastBy=who;
+  G.newSet=new Set(m.tiles.filter(t=>t.n).map(t=>t.r*N+t.c));
+  draw(rack);
+  return lifted;
+}
+function finishMove(m,who,extra=''){
+  const lifted=applyMove(m,who);
+  addLog(`${who===0?'คุณ':'บอท'}: ${moveDesc(m)}${extra}`);
+  if(!G.racks[who].length&&!G.bag.length){endGame(who);return}
+  if(who===1&&opt.lift&&lifted.length){G.pendingLift={tiles:m.lifted.map(x=>({...x})),lt:[...lifted],after:''};}
+  else G.used.push(...lifted);
+  G.turn=1-who;
+  if(who===1){const ex=G.pendingLift?' · <b>ตาคุณยกเบี้ยคำเก่าออกก่อน</b> (แตะตัวที่มีเส้นประสีแดง)':'';const why=opt.coach?botWhy(m):'';coachBot(`บอทลง ${moveDesc(m)}${why}${ex}`);if(G.pendingLift)G.pendingLift.after=`ยกครบแล้ว! ตาคุณ${why?'':''} · กด <b>คำใบ้</b> ได้ถ้าคิดไม่ออก`}
+  startTurn();
+}
+function coachBot(h){const f=G._fb?G._fb.replace('<br>…บอทกำลังคิด','')+'<hr style="border:0;border-top:1px solid var(--line)">':'';G._fb='';coach(f+h)}
+function botWhy(m){const e=extInfo(m.w,m.r,m.c,m.d);let s='';if(G.lvl>=3)s=` · <br>ทำไมบอทเลือกคำนี้: คู่แข่งต่อยาวได้เพียง ${e.n} แบบ`;else s=` · คำนี้ต่อยาวได้ ${e.n} แบบ`;if(e.ex.length)s+=` เช่น ${esc(e.ex.slice(0,3).join(', '))}`;return s}
+function zeroTurn(who,txt){G.zeros++;addLog(`${who===0?'คุณ':'บอท'}: ${txt}`);if(G.zeros>=6){endGame(-1);return}G.turn=1-who;startTurn()}
+function botTurn(){if(!G||G.over)return;const t0=performance.now();const rack=G.racks[1];const L=G.lvl;
+  let ms=gen(G.main,rack,L<=1);let pick=null;
+  if(L===0)ms=ms.filter(m=>m.w.length<=5);
+  if(ms.length){ms.sort((a,b)=>b.score-a.score);
+    if(L===0)pick=ms[Math.floor(ms.length*(.3+Math.random()*.7))]||ms[ms.length-1];
+    else if(L===1)pick=ms[Math.floor(Math.random()*Math.max(1,Math.ceil(ms.length*.3)))];
+    else if(L===2)pick=ms[0];
+    else{const top=ms.slice(0,30);let be=-1e9;for(const m of top){const e=extInfo(m.w,m.r,m.c,m.d).n;const eq=m.score+(G.bag.length?leaveVal(rackLeft(rack,m)):0)-1.6*Math.min(9,Math.log2(1+e))-(G.bag.length?0:0);if(eq>be){be=eq;pick=m}}}}
+  // challenge player's previous phony? handled at player submit
+  if(!pick||(L>=3&&pick.score<6&&G.bag.length>=RACK&&leaveVal(rack)<-6)){
+    if(G.bag.length>=RACK){const keep=rack.filter(l=>'SE?R'.includes(l)).slice(0,2);const out=[...rack];for(const k of keep)out.splice(out.indexOf(k),1);const nb=[...keep];G.racks[1]=nb;draw(nb);G.bag.push(...out);for(let i=G.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.bag[i],G.bag[j]]=[G.bag[j],G.bag[i]]}G.lastBy=-1;coachBot('บอทเปลี่ยนเบี้ย '+out.length+' ตัว · ตาคุณ');zeroTurn(1,`เปลี่ยนเบี้ย ${out.length} ตัว`);return}
+    G.lastBy=-1;coachBot('บอทผ่าน (ลงคำไม่ได้) · ตาคุณ');zeroTurn(1,'ผ่าน');return}
+  finishMove(pick,1);
+}
+function playerSubmit(){const a=analyze(G.main,gp.placed);if(a.err||!a.w){coach(`<b>ยังลงไม่ได้:</b> ${esc(a.err||'วางเบี้ยก่อน')}`);return}
+  const placed=gp.placed.slice();
+  const m={...a,tiles:a.tiles.map(t=>({r:t.r,c:t.c,l:t.l,b:t.b,n:t.n,o:t.o}))};
+  if(!a.valid&&!opt.real){coach(`<b>${esc(a.w)}</b> ไม่มีในพจนานุกรม OWL2 ลองคำอื่นนะ ${opt.coach?'(กด คำใบ้ ได้)':''}`);return}
+  const best=opt.coach?(G.cache||gen(G.main,G.racks[0],false).sort((x,y)=>y.score-x.score)):null;
+  const rackBefore=[...G.racks[0]];
+  gp.placed=[];gp.cur=null;
+  if(opt.real){const pr=[.35,.6,.85,1][G.lvl];
+    if(!a.valid&&Math.random()<pr){gp.render();G.lastBy=-1;coach(`บอท <b>ชาเล้นจ์!</b> คำ ${esc(a.w)} ไม่มีในพจนานุกรม → ยกเบี้ยกลับ ไม่ได้แต้ม เสียตานี้`);zeroTurn(0,`ลง ${esc(a.w)} ถูกชาเล้นจ์ (คำผิด) 0 แต้ม`);return}
+    if(a.valid&&G.lvl===0&&Math.random()<.06){finishMoveNoTurn(m);coach(`บอทชาเล้นจ์ ${esc(a.w)} แต่คำนี้ถูกต้อง! บอทเสีย 1 เทิร์น · ตาคุณอีกครั้ง`);return}}
+  if(opt.coach){feedback(m,best,rackBefore)}
+  finishMove(m,0,a.valid?'':' <span style="color:var(--bad)">(คำผิด แต่ไม่ถูกชาเล้นจ์)</span>');
+  if(opt.coach&&G.turn===1&&!G.over)coach(G._fb);
+}
+function finishMoveNoTurn(m){const lifted=applyMove(m,0);G.used.push(...lifted);addLog(`คุณ: ${moveDesc(m)} · บอทชาเล้นจ์พลาด เสียเทิร์น`);if(!G.racks[0].length&&!G.bag.length){endGame(0);return}G.zeros++;G.turn=0;startTurn()}
+function feedback(m,best,rackBefore){let s=`คุณได้ <b>${m.score}</b> แต้ม`;
+  if(best&&best.length){const top=best[0];const rank=best.findIndex(x=>x.score<=m.score);const bc=best.find(x=>COMSET.has(x.w));
+    if(m.score>=top.score)s+=' · <b>สุดยอด! เป็นแต้มสูงสุดของตานี้</b>';else{s+=` · ตานี้ทำได้สูงสุด ${moveDesc(top)}`;if(bc&&bc!==top&&bc.score>m.score)s+=`<br>คำง่ายที่ดีกว่า: ${moveDesc(bc)}`}
+    if(rank>0)s+=`<br>อยู่อันดับ ${rank+1} จาก ${best.length} ทางเลือก`}
+  const e=extInfo(m.w,m.r,m.c,m.d);s+=e.n<=3?`<br>คำนี้คู่แข่งต่อยาวได้แค่ ${e.n} แบบ <b>คุมกระดานดี</b>`:`<br>ระวัง: คำนี้คู่แข่งต่อยาวได้ ${e.n} แบบ เช่น ${esc(e.ex.slice(0,3).join(', '))}`;
+  const left=rackLeft(rackBefore,m);if(left.includes('Q')&&!left.includes('U'))s+='<br>มี Q แต่ไม่มี U รีบหาโอกาสลง QI, QAT, QAID';
+  else if(left.filter(l=>VOW.has(l)).length>=4)s+='<br>สระในแป้นเยอะไป ตาหน้าลองลงคำที่ใช้สระหลายตัว หรือเปลี่ยนเบี้ย';
+  else if(rackBefore.includes('S')&&!left.includes('S')&&m.score<15)s+='<br>เคล็ดลับ: S มีค่ามาก ถ้าแต้มไม่ถึง 15 ลองเก็บ S ไว้ต่อท้ายคำทีหลัง';
+  G._fb=s+'<br>…บอทกำลังคิด'}
+function hint(){if(!G.cache)G.cache=gen(G.main,G.racks[0],false).sort((a,b)=>b.score-a.score);const ms=G.cache;if(!ms.length){coach('ไม่มีคำที่ลงได้ ลองเปลี่ยนเบี้ยหรือผ่าน');return}
+  const cm=ms.filter(m=>COMSET.has(m.w));const tgt=cm[0]&&cm[0].score>=ms[0].score*.6?cm[0]:ms[0];G.hintStep++;
+  const nExt=ms.filter(m=>m.type==='ext').length,nCross=ms.filter(m=>m.type==='cross').length;
+  if(G.hintStep===1)coach(`คำใบ้ 1: ตานี้มีทางลงได้ ${ms.length} แบบ (${G.main?`ต่อยาว ${nExt} · ไขว้ ${nCross}`:'ตาแรก'}) แต้มสูงสุด ${ms[0].score} · ลองหาคำที่ได้อย่างน้อย ${Math.max(2,Math.round(tgt.score*.8))} แต้ม`);
+  else if(G.hintStep===2){const via=tgt.tiles.find(t=>!t.n);coach(`คำใบ้ 2: ลองแบบ <b>${typeTh(tgt.type)}</b>${tgt.type==='cross'?` ผ่านตัว <b>${esc(via.l)}</b>`:''} คำยาว ${tgt.w.length} ตัว ขึ้นต้นด้วย <b>${esc(tgt.w[0])}</b>`)}
+  else{G.ghost=tgt.tiles.filter(t=>t.n);gp.render();coach(`คำใบ้ 3: ${moveDesc(tgt)} (ดูตำแหน่งสีเหลืองบนกระดาน)${tgt!==ms[0]?`<br>คำยากที่แต้มสูงกว่า: ${moveDesc(ms[0])}`:''}`)}}
+function endGame(who){G.over=true;clearInterval(tick);let s='';const rs=[0,1].map(i=>G.racks[i].reduce((a,l)=>a+tv(l),0));
+  if(who>=0){const o=1-who;G.score[who]+=rs[o]*2;s=`${who===0?'คุณ':'บอท'}ลงหมดแป้น ได้แต้มเบี้ยที่อีกฝ่ายเหลือ ×2 = ${rs[o]*2}`}
+  else{const d=Math.abs(rs[0]-rs[1]);const lo=rs[0]<rs[1]?0:rs[0]>rs[1]?1:-1;if(lo>=0)G.score[lo]+=d;s=`เกมตัน (0 แต้มติดกัน 6 ครั้ง) · แต้มเหลือ คุณ ${rs[0]} บอท ${rs[1]}${lo>=0?` · ${lo===0?'คุณ':'บอท'}ได้ผลต่าง ${d}`:''}`}
+  if(opt.clock)for(const i of[0,1])if(G.time[i]<0){const p=Math.ceil(-G.time[i]/60)*10;G.score[i]-=p;s+=`<br>${i===0?'คุณ':'บอท'}ใช้เวลาเกิน หัก ${p} แต้ม`}
+  const d=G.score[0]-G.score[1];const res=d>0?'คุณชนะ!':d<0?'บอทชนะ':'เสมอ';
+  addLog(`<b>จบเกม · ${res}</b> ${G.score[0]} : ${G.score[1]}`);updUI();gp.render();
+  info(`<h2>${res}</h2><p>คุณ <b>${G.score[0]}</b> : บอท <b>${G.score[1]}</b></p><p>${s}</p><p>ผลต่าง ${Math.abs(d)} แต้ม${Math.abs(d)>100?' (ในการแข่งนับไม่เกิน 100)':''} · ${d>0?'ได้ 2 คะแนน':d<0?'ได้ 0 คะแนน':'ได้ 1 คะแนน'}</p>`,'ปิด');
+  coach(`จบเกมแล้ว ${res} กด “จบเกม / ตั้งค่าใหม่” เพื่อเล่นอีกรอบ หรือลองขยับระดับบอท`)}
+// buttons
+$('bNew').onclick=()=>{const ps=parseSet($('oSet').value);if(ps.total>=14&&!ps.bad.length){opt.set=$('oSet').value.trim();DIST=ps.d;FIX=ps.f;distUI()}opt.coach=$('oCoach').checked;opt.real=$('oReal').checked;opt.lift=$('oLift').checked;opt.clock=$('oClock').checked;opt.bingo=$('oBingo').checked;opt.prem=$('oPrem').checked;saveOpt();$('log').innerHTML='';newGame()};
+$('bQuit').onclick=()=>{clearInterval(tick);G=null;$('setup').classList.remove('hide');$('game').classList.add('hide');gp.recall();coach('เลือกระดับคู่แข่ง แล้วกด “เริ่มเกม”')};
+$('bPlay').onclick=()=>{if(gp.xmode){doSwap();return}playerSubmit()};
+$('bRecall').onclick=()=>{if(gp.xmode){gp.xmode=false;gp.xsel.clear();$('bSwap').textContent='เปลี่ยนเบี้ย';$('bPlay').textContent='ลงคำ'}gp.recall()};
+$('bShuf').onclick=()=>gp.shuffle();
+$('bSwap').onclick=()=>{if(gp.xmode){doSwap();return}gp.recall();gp.xmode=true;$('bSwap').textContent='ยืนยันเปลี่ยน';$('bPlay').textContent='ยืนยันเปลี่ยน';gp.render()};
+function doSwap(){const idx=[...gp.xsel].sort((a,b)=>b-a);gp.xmode=false;gp.xsel.clear();$('bSwap').textContent='เปลี่ยนเบี้ย';$('bPlay').textContent='ลงคำ';if(!idx.length){gp.render();return}
+  const rack=G.racks[0];const out=idx.map(i=>rack.splice(i,1)[0]);draw(rack);G.bag.push(...out);for(let i=G.bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.bag[i],G.bag[j]]=[G.bag[j],G.bag[i]]}G.lastBy=-1;zeroTurn(0,`เปลี่ยนเบี้ย ${out.length} ตัว`)}
+$('bPass').onclick=()=>{gp.recall();G.lastBy=-1;zeroTurn(0,'ผ่าน')};
+$('bHint').onclick=hint;
+$('bChal').onclick=()=>{const m=G.last;G.lastBy=-1;coach(`คุณชาเล้นจ์คำ <b>${esc(m.w)}</b> · ผล: คำนี้<b>มีในพจนานุกรม</b> จึงถูกต้อง คุณเสีย 1 เทิร์น<br>บทเรียน: ชาเล้นจ์เมื่อมั่นใจเกิน 80% เท่านั้น`);zeroTurn(0,`ชาเล้นจ์ ${esc(m.w)} (คำถูก) เสียเทิร์น`)};
+$('bChk').onclick=()=>{const w=$('chkIn').value.trim().toUpperCase().replace(/[^A-Z]/g,'');if(!w)return;$('chkOut').innerHTML=isWord(w)?`<span style="color:var(--good)"><b>${esc(w)}</b> ✓ มีใน OWL2 · ${[...w].reduce((a,l)=>a+VAL[l],0)} แต้ม (ไม่รวมช่องคูณ)</span>`:`<span style="color:var(--bad)"><b>${esc(w)}</b> ✗ ไม่มีใน OWL2</span>`};
+$('chkIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bChk').click()}e.stopPropagation()});
+function lvls(){$('lvls').innerHTML=LV.map((l,i)=>`<button data-i="${i}" class="${opt.lvl===i?'on':''}"><b>${i+1}. ${l.n}</b><span>${l.d}</span></button>`).join('')}
+$('lvls').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.lvl=+b.dataset.i;saveOpt();lvls()};
+for(const [k,id] of [['coach','oCoach'],['real','oReal'],['lift','oLift'],['clock','oClock'],['bingo','oBingo'],['prem','oPrem']])$(id).checked=opt[k];
+
+// ---------- LESSONS ----------
+const LS=[
+ {t:'1. ตาแรก',x:'<p>ตาแรกต้องวางคำให้ผ่าน <b>★ ช่องกลาง</b> แนวนอนหรือแนวตั้งก็ได้</p><p>วิธีวาง: แตะเบี้ยในแป้น แล้วแตะช่องบนกระดาน หรือลากเบี้ยไปวาง แตะเบี้ยที่วางแล้วเพื่อเอากลับ</p>',g:'ลงคำอะไรก็ได้ที่ผ่าน ★',main:null,rack:'CATSORE',ok:m=>m.type==='first'},
+ {t:'2. ต่อยาว',x:'<p><b>ต่อยาว</b> = เติมตัวอักษรหน้าหรือหลังคำเดิม โดยคำเดิมต้องอยู่ติดกันครบ เช่น CAT → CATS, SCAT</p><p>แบบนี้ไม่มีเบี้ยถูกยกออก</p>',g:'ต่อคำ CAT ให้ยาวขึ้น',main:{w:'CAT',r:5,c:4,d:'H'},rack:'SHERDOP',ok:m=>m.type==='ext'},
+ {t:'3. ไขว้',x:'<p><b>ไขว้</b> = ใช้อักษร 1 ตัวของคำเดิม แล้ววางคำใหม่แนวตั้งฉาก</p><p>ตัวอักษรของคำเดิมที่ไม่ได้ใช้ <b>ฝ่ายตรงข้ามจะยกออก</b> เช่น CARTS → MAP ผ่าน A แล้วยก C R T S ออก</p>',g:'ไขว้ผ่านคำ CARTS ให้ได้ 1 คำ',main:{w:'CARTS',r:5,c:3,d:'H'},rack:'MPOEIL',ok:m=>m.type==='cross'},
+ {t:'4. ห้ามแทรกกลาง',x:'<p>คำเดิมต้องอยู่ติดกันครบ จึงแทรกตัวอักษรกลางคำไม่ได้ เช่น CAT → CHAT <b>ทำไม่ได้</b> เพราะต้องแทรก H ระหว่าง C กับ A</p><p>ถ้าอยากใช้ H ให้หาทางอื่น เช่น ไขว้</p>',g:'ใช้ตัว H ให้ได้ (ต่อยาวหรือไขว้ก็ได้)',main:{w:'CAT',r:5,c:4,d:'H'},rack:'HEOSNIR',ok:m=>m.tiles.some(t=>t.n&&t.l==='H')},
+ {t:'5. ช่องคูณ',x:'<p>ช่องคูณนับเฉพาะ <b>เบี้ยที่วางใหม่</b> ตานั้น ตัวแพงอย่าง X, Z, Q, J ควรวางบนช่องอักษร ×3 (สีน้ำเงินเข้ม) หรือให้คำผ่านช่องคำ ×2, ×3</p>',g:'ทำให้ได้อย่างน้อย 80% ของแต้มสูงสุด',main:{w:'TOE',r:5,c:4,d:'H'},rack:'XADSERW',ok:(m,all)=>m.score>=Math.ceil(all[0].score*.8)},
+ {t:'6. Q ไม่มี U',x:'<p>Q ได้ 10 แต้ม แต่ถ้าค้างในแป้นจะเสียเปรียบมาก จำคำ Q ไม่ใช้ U: <b>QI, QAT, QAID, QADI, QOPH, FAQIR, TRANQ</b></p><p>สังเกตว่า QAID = Q + AID เป็นการต่อยาว!</p>',g:'ลงคำที่มีตัว Q',main:{w:'AID',r:5,c:4,d:'H'},rack:'QSTNEOR',ok:m=>m.tiles.some(t=>t.n&&t.l==='Q')},
+ {t:'7. Hooks',x:'<p><b>Hook</b> = ตัวอักษร 1 ตัวที่เติมหน้าหรือหลังคำแล้วยังเป็นคำ เช่น LAY → CLAY, PLAY, SLAY, LAYS</p><p>รู้ hooks ช่วยให้หาคำได้เร็ว และรู้ว่าคู่แข่งจะต่อคำเราได้หรือไม่</p>',g:'ต่อ LAY โดยเติมแค่ 1 ตัว',main:{w:'LAY',r:5,c:4,d:'H'},rack:'CPSOTEN',ok:m=>m.type==='ext'&&m.nNew===1},
+ {t:'8. คุมกระดาน',x:'<p>ความลับของเกมยกคำ: บนกระดานมีคำเดียว คู่แข่งต้องใช้คำของเรา ถ้าเราทิ้ง <b>คำที่ต่อยาวยาก</b> คู่แข่งจะเหลือแค่ทางไขว้ และทำแต้มสูงได้ยากขึ้น</p><p>คำที่ลงท้ายแปลก ๆ หรือมีตัวแพงมักต่อยาก</p>',g:'ลงคำที่ได้อย่างน้อย 6 แต้ม และคู่แข่งต่อยาวได้ไม่เกิน 3 แบบ',main:{w:'ART',r:5,c:4,d:'H'},rack:'SPYHOEC',ok:m=>m.score>=6&&extInfo(m.w,m.r,m.c,m.d).n<=3},
+ {t:'9. ตัวว่างและตัวเลือก',x:'<p><b>ตัวว่าง (Blank)</b> แทนตัวอักษรอะไรก็ได้ แต่ได้ 0 แต้ม เก็บไว้ช่วยทำคำยาวหรือลงครบ 7 ตัว อย่าใช้กับคำแต้มน้อย</p><p><b>ตัวเลือก เช่น Q/Y</b> ตอนวางต้องเลือกว่าจะใช้เป็น Q หรือ Y เมื่อวางแล้วเปลี่ยนไม่ได้ ถ้าคำเดิมบนกระดานมี AI ให้นึกถึง QAID ถ้ามีตัวสระน้อยให้นึกถึงคำที่ใช้ Y แทนสระ เช่น GYM, SPY, CRY</p>',g:'ใช้ตัวเลือก Q/Y ลงคำให้ได้',main:{w:'AID',r:5,c:4,d:'H'},rack:['Q/Y','?','S','T','R','E','N'],ok:m=>m.tiles.some(t=>t.n&&t.o&&t.o.includes('/'))},
+ {t:'10. ลงครบ 7 ตัว',x:'<p>ถ้าใช้เบี้ยครบ 7 ตัวในตาเดียว ได้โบนัส <b>+50</b> ทันที ลองจัดเรียงเบี้ยหา คำยาว 8 ตัวที่ใช้ตัวอักษร 1 ตัวจากคำบนกระดาน</p><p>เคล็ดลับ: แยกท้ายคำที่พบบ่อยก่อน เช่น -ERS, -ING, -ED</p>',g:'ใช้เบี้ยครบทั้ง 7 ตัว',main:{w:'CAT',r:1,c:4,d:'H'},rack:'SREHOMP',ok:m=>m.nNew===7},
+];
+let LI=0;const Ld={main:null,rack:[],ghost:null};const done=new Set();try{for(const x of JSON.parse(localStorage.getItem('cw-done')||'[]'))done.add(x)}catch(e){}
+const lp=Placer('lboard','lrack','lpreview',()=>({main:Ld.main,rack:Ld.rack,ghost:Ld.ghost,newSet:Ld.newSet,showValid:true}));
+function lesson(i){LI=i;const L=LS[i];Ld.main=L.main?{...L.main}:null;Ld.rack=Array.isArray(L.rack)?[...L.rack]:[...L.rack];Ld.ghost=null;Ld.newSet=null;lp.recall();$('lTitle').textContent=L.t;$('lText').innerHTML=L.x+`<div class="goal">ภารกิจ: ${L.g}</div>`;$('lRes').textContent='';$('lRes').className='res';
+  $('lessonTabs').innerHTML=LS.map((l,j)=>`<button data-i="${j}" class="${j===i?'on':''} ${done.has(j)?'done':''}">${esc(l.t)}</button>`).join('')}
+$('lessonTabs').onclick=e=>{const b=e.target.closest('button');if(b)lesson(+b.dataset.i)};
+$('lPlay').onclick=()=>{const L=LS[LI];const a=analyze(Ld.main,lp.placed);const R=$('lRes');if(a.err||!a.w){R.className='res no';R.textContent=a.err||'วางเบี้ยก่อน';return}
+  if(!a.valid){R.className='res no';R.textContent=`${a.w} ไม่มีในพจนานุกรม ลองใหม่`;return}
+  const all=gen(Ld.main,Ld.rack,false).sort((x,y)=>y.score-x.score);
+  if(L.ok(a,all)){R.className='res ok';done.add(LI);try{localStorage.setItem('cw-done',JSON.stringify([...done]))}catch(e){}
+    R.innerHTML=`ผ่านภารกิจ! ${moveDesc(a)}<br><span style="font-weight:400;color:var(--ink)">แต้มสูงสุดที่ทำได้: ${moveDesc(all[0])}</span>`;
+    Ld.main={w:a.w,r:a.r,c:a.c,d:a.d,b:a.tiles.map(t=>t.b),o:a.tiles.map(t=>t.o)};Ld.newSet=new Set(a.tiles.filter(t=>t.n).map(t=>t.r*N+t.c));const used=lp.placed.map(p=>p.ri);Ld.rack=Ld.rack.filter((_,j)=>!used.includes(j));lp.placed=[];lp.render();lesson.after=true;$('lessonTabs').querySelector(`[data-i="${LI}"]`).classList.add('done')}
+  else{R.className='res no';R.innerHTML=`${esc(a.w)} ${a.score} แต้ม ถูกต้องตามพจนานุกรม แต่ยังไม่ตรงภารกิจ: ${esc(L.g)}`}};
+$('lRecall').onclick=()=>lesson(LI);
+$('lShow').onclick=()=>{const L=LS[LI];lesson(LI);const all=gen(Ld.main,Ld.rack,false).sort((x,y)=>y.score-x.score);const okm=all.filter(m=>L.ok(m,all));const cm=okm.filter(m=>COMSET.has(m.w));const show=(cm.length?cm:okm).slice(0,5);
+  $('lRes').className='res';$('lRes').innerHTML='ตัวอย่างคำตอบ:<ol class="movelist">'+show.map(m=>`<li>${moveDesc(m)}</li>`).join('')+'</ol>';if(show[0]){Ld.ghost=show[0].tiles.filter(t=>t.n);lp.render()}};
+$('lNext').onclick=()=>lesson((LI+1)%LS.length);
+
+// ---------- PUZZLE ----------
+const PZ={main:null,rack:[],ghost:null,best:[],cnt:0,top:0,done:false};
+try{const s=JSON.parse(localStorage.getItem('cw-pz')||'{}');PZ.cnt=s.cnt||0;PZ.top=s.top||0}catch(e){}
+const pp=Placer('pboard','prack','ppreview',()=>({main:PZ.main,rack:PZ.rack,ghost:PZ.ghost,newSet:PZ.newSet,showValid:false,lock:PZ.done}));
+function puzzle(){const hard=$('pLvl').value==='1';const cw=[...COMSET].filter(w=>w.length>=3&&w.length<=5);
+  for(let tries=0;tries<60;tries++){const w=cw[Math.floor(Math.random()*cw.length)];const d=Math.random()<.5?'H':'V';const st=C-Math.floor(Math.random()*w.length);
+    const bag=newBag().filter(l=>l!=='?');for(const l of w){const i=bag.indexOf(l);if(i>=0)bag.splice(i,1)}const rack=bag.slice(0,RACK);
+    const main={w,r:d==='H'?C:st,c:d==='H'?st:C,d};const ms=gen(main,rack,!hard).sort((a,b)=>b.score-a.score);
+    if(ms.length>=4&&ms[0].score>=8){Object.assign(PZ,{main,rack,best:ms,ghost:null,newSet:null,done:false});break}}
+  pp.recall();$('pGoal').innerHTML=`คำบนกระดาน <b>${esc(PZ.main.w)}</b> · เป้าหมาย ${PZ.best[0].score} แต้ม`;$('pRes').textContent='';$('pRes').className='res'}
+$('pPlay').onclick=()=>{if(PZ.done)return;const a=analyze(PZ.main,pp.placed);const R=$('pRes');if(a.err||!a.w){R.className='res no';R.textContent=a.err||'วางเบี้ยก่อน';return}
+  if(!a.valid){R.className='res no';R.textContent=`${a.w} ไม่มีในพจนานุกรม ลองใหม่`;return}
+  const top=PZ.best[0].score;const pct=Math.round(a.score/top*100);const st=pct>=100?3:pct>=75?2:pct>=50?1:0;PZ.done=true;PZ.cnt++;if(st===3)PZ.top++;try{localStorage.setItem('cw-pz',JSON.stringify({cnt:PZ.cnt,top:PZ.top}))}catch(e){}
+  R.className='res';R.innerHTML=`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>${moveDesc(a)} · ${Math.min(pct,100)}% ของแต้มสูงสุด${pct>100?' (เก่งกว่าคำพื้นฐาน!)':''}<br>คำตอบที่ดีที่สุด:<ol class="movelist">${PZ.best.slice(0,5).map(m=>`<li>${moveDesc(m)}</li>`).join('')}</ol>`;
+  PZ.ghost=PZ.best[0].tiles.filter(t=>t.n);pp.render();$('pCnt').textContent=PZ.cnt;$('pTop').textContent=PZ.top};
+$('pRecall').onclick=()=>{pp.recall()};$('pShuf').onclick=()=>pp.shuffle();$('pNext').onclick=puzzle;$('pLvl').onchange=puzzle;
+$('pShow').onclick=()=>{PZ.done=true;PZ.ghost=PZ.best[0].tiles.filter(t=>t.n);pp.recall();$('pRes').className='res';$('pRes').innerHTML='เฉลย:<ol class="movelist">'+PZ.best.slice(0,5).map(m=>`<li>${moveDesc(m)}</li>`).join('')+'</ol>'};
+
+// ---------- routing, keys, boot ----------
+const views=['play','learn','puzzle','rules'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'play';for(const x of views)$('v-'+x).classList.toggle('hide',x!==v||!WORDS.length);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));route.v=v;
+  if(!WORDS.length)return;if(v==='learn'&&!$('lTitle').textContent)lesson(0);if(v==='puzzle'&&!PZ.main)puzzle();}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if($('modal').classList.contains('hide')===false)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const P={play:gp,learn:lp,puzzle:pp}[route.v];if(!P)return;
+  if(e.key==='Enter'){({play:$('bPlay'),learn:$('lPlay'),puzzle:$('pPlay')})[route.v].click();e.preventDefault();return}if(P.key(e))e.preventDefault()});
+function distUI(){$('dist').innerHTML=Object.keys(DIST).map(l=>`<span>${esc(l==='?'?'ว่าง':l)} ×${DIST[l]} · ${isCh(l)?(FIX[l]!=null?FIX[l]:'ตามตัวที่เลือก'):tv(l)}</span>`).join('')}
+function setInfo(){const ps=parseSet($('oSet').value);$('setInfo').innerHTML=ps.bad.length?`<span style="color:var(--bad)">อ่านไม่ออก: ${esc(ps.bad.join(' '))}</span>`:`รวม <b>${ps.total}</b> ตัว${ps.total!==52?' (ชุดแข่งรุ่นประถมมี 52 ตัว)':''} · เขียนแบบ A5 = A 5 ตัว · ?2 = ตัวว่าง 2 ตัว · Q/Y1 = ตัวเลือก Q หรือ Y 1 ตัว · ใส่ =แต้ม ได้ เช่น Q/Y1=10`}
+$('oSet').value=opt.set;$('oSet').addEventListener('input',setInfo);$('oSet').addEventListener('keydown',e=>e.stopPropagation());setInfo();
+$('bSetDef').onclick=()=>{$('oSet').value=DEFSET;setInfo()};
+distUI();
+lvls();
+async function load(url,track){const r=await fetch(url);if(!r.ok)throw new Error(url);if(!track)return r.text();const rd=r.body.getReader();const parts=[];let n=0;while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('lp').textContent=Math.round(n/1024)}const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return new TextDecoder().decode(all)}
+function snap(){return{G:G?{...G,newSet:G.newSet?[...G.newSet]:null,cache:null,busy:false,ghost:null}:null}}
+window.claude?.hot?.snapshot?.(snap);
+function restore(d){if(!d||!d.G)return;G=d.G;G.newSet=G.newSet?new Set(G.newSet):null;$('setup').classList.add('hide');$('game').classList.remove('hide');$('botname').textContent='บอท · '+LV[G.lvl].n;$('log').innerHTML=G.log.map(x=>`<li>${x}</li>`).join('');if(!G.over){if(G.turn===1)G.busy=false;startTurn()}else updUI()}
+Promise.all([load('words.txt',true),load('common.txt',false)]).then(([w,c])=>{buildDict(w,c);$('loading').remove();gp.render();route();try{const h=window.claude?.hot;if(h?.ready)h.ready(restore);else restore(h?.data)}catch(e){}window.CW={gen,analyze,extInfo,LS,isWord,gp,playerSubmit,get G(){return G}}}).catch(e=>{$('loading').textContent='โหลดพจนานุกรมไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'});
+route();
+}
+</script>
+</body>
+</html>
