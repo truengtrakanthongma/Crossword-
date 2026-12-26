@@ -212,7 +212,7 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="card"><h2>แต้ม</h2><ul>
       <li>แต้ม = ผลรวมค่าเบี้ยของคำใหม่</li>
       <li>ช่องคูณนับเฉพาะ <b>เบี้ยที่วางใหม่</b> ตานั้น</li>
-      <li>ตัวว่าง (Blank) แทนตัวอะไรก็ได้ ค่า 0 แต้ม</li><li>ตัวเลือก เช่น Q/Y ต้องเลือกว่าจะเป็นตัวไหนตอนวาง ได้แต้มตามตัวที่เลือก (หรือตามแต้มที่ตั้งไว้ในชุดเบี้ย)</li>
+      <li>ชุด 52 ตัว = ตัวอักษร 50 ตัว + ตัวว่าง (Blank) 2 ตัว · ตัวว่างแทนตัวอะไรก็ได้ ค่า 0 แต้ม</li><li>แป้นละ 7 ตัว</li>
       <li>ลงครบ 7 ตัวในตาเดียว +50 (ปิดได้ในตั้งค่า)</li>
       <li>จบแบบลงหมด: ถุงหมด และฝ่ายหนึ่งลงหมดแป้น ได้แต้มเบี้ยที่อีกฝ่ายเหลือ ×2</li>
       <li>จบแบบตัน: 0 แต้มติดกัน 6 ครั้ง (ฝั่งละ 3) แต้มเหลือหักลบกัน ผลต่างให้ฝ่ายที่เหลือน้อยกว่า</li>
@@ -224,7 +224,7 @@ input[type=checkbox]{width:22px;height:22px}
       <li>ผลต่างแต้มสูงสุดต่อเกมรุ่นประถมนับไม่เกิน 100</li>
     </ul></div>
     <div class="card"><h2>ค่าแต้มเบี้ยและจำนวนในชุด</h2><div class="dist" id="dist"></div>
-      <p class="note">จำนวนเบี้ยแต่ละตัวและตำแหน่งช่องคูณในแอปนี้เป็นชุดตัวอย่าง 52 ตัวสำหรับฝึก (มีตัวว่าง 2 ตัวและตัวเลือก Q/Y) แก้ชุดเบี้ยได้ในหน้าตั้งค่าเกม ให้ตรงกับชุดที่ใช้แข่งจริง พจนานุกรมในแอปคือ OWL2 ซึ่งใกล้เคียง OWL2.1 ที่ใช้แข่งมาก</p></div>
+      <p class="note">จำนวนเบี้ยแต่ละตัวและตำแหน่งช่องคูณในแอปนี้เป็นชุดตัวอย่าง 52 ตัวสำหรับฝึก (ตัวอักษร 50 ตัว + ตัวว่าง 2 ตัว ค่าแต้มเบี้ยเป็นค่ามาตรฐาน) แก้ชุดเบี้ยได้ในหน้าตั้งค่าเกม ให้ตรงกับชุดที่ใช้แข่งจริง พจนานุกรมในแอปคือ OWL2 ซึ่งใกล้เคียง OWL2.1 ที่ใช้แข่งมาก</p></div>
   </div>
 </section>
 </main>
@@ -242,7 +242,7 @@ input[type=checkbox]{width:22px;height:22px}
 // ---------- constants ----------
 const N=11,C=5,RACK=7;
 const VAL={A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10,'?':0};
-const DEFSET='A5 B1 C1 D2 E6 F1 G1 H1 I4 J1 K1 L2 M1 N3 O4 P1 R3 S2 T3 U2 V1 W1 X1 Z1 Q/Y1 ?2';
+const DEFSET='A5 B1 C1 D2 E5 F1 G1 H1 I4 J1 K1 L2 M1 N3 O4 P1 Q1 R3 S2 T3 U2 V1 W1 X1 Y1 Z1 ?2';
 let DIST={},FIX={};
 function parseSet(str){const d={},f={};let bad=[];for(const tok of str.toUpperCase().split(/[\s,]+/).filter(Boolean)){const m=tok.match(/^([A-Z](?:\/[A-Z])*|\?)[×X*]?(\d+)(?:=(\d+))?$/);if(!m){bad.push(tok);continue}d[m[1]]=(d[m[1]]||0)+ +m[2];if(m[3]!=null)f[m[1]]=+m[3]}return{d,f,bad,total:Object.values(d).reduce((a,b)=>a+b,0)}}
 const isCh=x=>x.length>1&&x.includes('/');
@@ -254,7 +254,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let opt={coach:true,real:false,lift:true,clock:true,bingo:true,prem:true,lvl:1,set:DEFSET};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('cw-opt')||'{}'))}catch(e){}
-{const P0=parseSet(opt.set||DEFSET);if(P0.total<14){opt.set=DEFSET}const P1=parseSet(opt.set);DIST=P1.d;FIX=P1.f}
+{if(!opt.set||opt.set==='A5 B1 C1 D2 E6 F1 G1 H1 I4 J1 K1 L2 M1 N3 O4 P1 R3 S2 T3 U2 V1 W1 X1 Z1 Q/Y1 ?2')opt.set=DEFSET;const P0=parseSet(opt.set);if(P0.total<14){opt.set=DEFSET}const P1=parseSet(opt.set);DIST=P1.d;FIX=P1.f}
 const saveOpt=()=>{try{localStorage.setItem('cw-opt',JSON.stringify(opt))}catch(e){}};
 function prem(r,c){if(!opt.prem)return r===C&&c===C?'*':'.';return PREM[r][c]}
 function mult(r,c){const p=prem(r,c);return {lm:p==='t'?3:p==='d'?2:1,wm:p==='T'?3:(p==='D'||p==='*')?2:1}}
@@ -534,7 +534,7 @@ const LS=[
  {t:'6. Q ไม่มี U',x:'<p>Q ได้ 10 แต้ม แต่ถ้าค้างในแป้นจะเสียเปรียบมาก จำคำ Q ไม่ใช้ U: <b>QI, QAT, QAID, QADI, QOPH, FAQIR, TRANQ</b></p><p>สังเกตว่า QAID = Q + AID เป็นการต่อยาว!</p>',g:'ลงคำที่มีตัว Q',main:{w:'AID',r:5,c:4,d:'H'},rack:'QSTNEOR',ok:m=>m.tiles.some(t=>t.n&&t.l==='Q')},
  {t:'7. Hooks',x:'<p><b>Hook</b> = ตัวอักษร 1 ตัวที่เติมหน้าหรือหลังคำแล้วยังเป็นคำ เช่น LAY → CLAY, PLAY, SLAY, LAYS</p><p>รู้ hooks ช่วยให้หาคำได้เร็ว และรู้ว่าคู่แข่งจะต่อคำเราได้หรือไม่</p>',g:'ต่อ LAY โดยเติมแค่ 1 ตัว',main:{w:'LAY',r:5,c:4,d:'H'},rack:'CPSOTEN',ok:m=>m.type==='ext'&&m.nNew===1},
  {t:'8. คุมกระดาน',x:'<p>ความลับของเกมยกคำ: บนกระดานมีคำเดียว คู่แข่งต้องใช้คำของเรา ถ้าเราทิ้ง <b>คำที่ต่อยาวยาก</b> คู่แข่งจะเหลือแค่ทางไขว้ และทำแต้มสูงได้ยากขึ้น</p><p>คำที่ลงท้ายแปลก ๆ หรือมีตัวแพงมักต่อยาก</p>',g:'ลงคำที่ได้อย่างน้อย 6 แต้ม และคู่แข่งต่อยาวได้ไม่เกิน 3 แบบ',main:{w:'ART',r:5,c:4,d:'H'},rack:'SPYHOEC',ok:m=>m.score>=6&&extInfo(m.w,m.r,m.c,m.d).n<=3},
- {t:'9. ตัวว่างและตัวเลือก',x:'<p><b>ตัวว่าง (Blank)</b> แทนตัวอักษรอะไรก็ได้ แต่ได้ 0 แต้ม เก็บไว้ช่วยทำคำยาวหรือลงครบ 7 ตัว อย่าใช้กับคำแต้มน้อย</p><p><b>ตัวเลือก เช่น Q/Y</b> ตอนวางต้องเลือกว่าจะใช้เป็น Q หรือ Y เมื่อวางแล้วเปลี่ยนไม่ได้ ถ้าคำเดิมบนกระดานมี AI ให้นึกถึง QAID ถ้ามีตัวสระน้อยให้นึกถึงคำที่ใช้ Y แทนสระ เช่น GYM, SPY, CRY</p>',g:'ใช้ตัวเลือก Q/Y ลงคำให้ได้',main:{w:'AID',r:5,c:4,d:'H'},rack:['Q/Y','?','S','T','R','E','N'],ok:m=>m.tiles.some(t=>t.n&&t.o&&t.o.includes('/'))},
+ {t:'9. ตัวว่าง (Blank)',x:'<p>ชุดรุ่นประถมมี <b>ตัวว่าง 2 ตัว</b> ใช้แทนตัวอักษรอะไรก็ได้ แต่ได้ <b>0 แต้ม</b> ตอนวางต้องบอกว่าแทนตัวไหน และเปลี่ยนไม่ได้</p><p>ตัวว่างมีค่ามาก เก็บไว้ช่วยทำคำยาว ลงครบ 7 ตัว (+50) หรือใช้ช่วยวางตัวแพงบนช่องคูณ อย่าเสียไปกับคำแต้มน้อย</p>',g:'ใช้ตัวว่างช่วย ลงเบี้ยครบ 7 ตัว (คำยาว 8 ตัว ใช้ 1 ตัวจากคำบนกระดาน)',main:{w:'AID',r:5,c:4,d:'H'},rack:['?','S','T','R','E','N','O'],ok:m=>m.nNew===7&&m.tiles.some(t=>t.n&&t.b)},
  {t:'10. ลงครบ 7 ตัว',x:'<p>ถ้าใช้เบี้ยครบ 7 ตัวในตาเดียว ได้โบนัส <b>+50</b> ทันที ลองจัดเรียงเบี้ยหา คำยาว 8 ตัวที่ใช้ตัวอักษร 1 ตัวจากคำบนกระดาน</p><p>เคล็ดลับ: แยกท้ายคำที่พบบ่อยก่อน เช่น -ERS, -ING, -ED</p>',g:'ใช้เบี้ยครบทั้ง 7 ตัว',main:{w:'CAT',r:1,c:4,d:'H'},rack:'SREHOMP',ok:m=>m.nNew===7},
 ];
 let LI=0;const Ld={main:null,rack:[],ghost:null};const done=new Set();try{for(const x of JSON.parse(localStorage.getItem('cw-done')||'[]'))done.add(x)}catch(e){}
@@ -580,7 +580,7 @@ addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if($('modal').classList.contains('hide')===false)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const P={play:gp,learn:lp,puzzle:pp}[route.v];if(!P)return;
   if(e.key==='Enter'){({play:$('bPlay'),learn:$('lPlay'),puzzle:$('pPlay')})[route.v].click();e.preventDefault();return}if(P.key(e))e.preventDefault()});
 function distUI(){$('dist').innerHTML=Object.keys(DIST).map(l=>`<span>${esc(l==='?'?'ว่าง':l)} ×${DIST[l]} · ${isCh(l)?(FIX[l]!=null?FIX[l]:'ตามตัวที่เลือก'):tv(l)}</span>`).join('')}
-function setInfo(){const ps=parseSet($('oSet').value);$('setInfo').innerHTML=ps.bad.length?`<span style="color:var(--bad)">อ่านไม่ออก: ${esc(ps.bad.join(' '))}</span>`:`รวม <b>${ps.total}</b> ตัว${ps.total!==52?' (ชุดแข่งรุ่นประถมมี 52 ตัว)':''} · เขียนแบบ A5 = A 5 ตัว · ?2 = ตัวว่าง 2 ตัว · Q/Y1 = ตัวเลือก Q หรือ Y 1 ตัว · ใส่ =แต้ม ได้ เช่น Q/Y1=10`}
+function setInfo(){const ps=parseSet($('oSet').value);$('setInfo').innerHTML=ps.bad.length?`<span style="color:var(--bad)">อ่านไม่ออก: ${esc(ps.bad.join(' '))}</span>`:`รวม <b>${ps.total}</b> ตัว${ps.total!==52?' (ชุดแข่งรุ่นประถมมี 52 ตัว)':''} · เขียนแบบ A5 = A 5 ตัว · ?2 = ตัวว่าง 2 ตัว · นับจำนวนจากชุดเบี้ยของโรงเรียนแล้วแก้ได้เลย`}
 $('oSet').value=opt.set;$('oSet').addEventListener('input',setInfo);$('oSet').addEventListener('keydown',e=>e.stopPropagation());setInfo();
 $('bSetDef').onclick=()=>{$('oSet').value=DEFSET;setInfo()};
 distUI();
