@@ -99,56 +99,82 @@ input[type=checkbox]{width:22px;height:22px}
 .movelist{font-size:15px;margin:6px 0 0;padding-left:20px}
 .chk{display:flex;gap:6px;margin-top:8px}.chk input{flex:1}
 </style>
+<style>
+#setupScr{max-width:760px;margin:0 auto}
+#setupScr .lead{font-size:17px;margin:0 0 12px;color:var(--mute)}
+#setupScr .go{min-height:56px;font-size:20px;padding:10px 28px}
+body.focus header,body.focus #loading{display:none}
+body.focus main{max-width:none;padding:8px 12px 16px}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;max-width:1240px;margin:0 auto 10px}
+.gbar .pl{display:flex;align-items:baseline;gap:10px;padding:6px 12px;flex:1 1 150px}
+.gbar .pl .s{font-size:28px}.gbar .pl .n{white-space:nowrap;font-size:13px}.gbar .pl .t{margin-left:auto}
+.gbar .meta{margin:0;flex:1 1 100%;order:3}
+.gbar .ctl{display:flex;gap:6px}
+.gwrap{display:grid;grid-template-columns:minmax(0,auto) minmax(260px,380px);gap:18px;justify-content:center;align-items:start;max-width:1240px;margin:0 auto}
+.gmain{width:min(100%,calc(100vh - 290px),620px);min-width:min(100%,320px);margin:0 auto}
+@media(max-width:900px){.gwrap{grid-template-columns:minmax(0,1fr)}.gmain{width:min(100%,calc(100vh - 300px));min-width:min(100%,300px)}}
+.gside{display:grid;gap:12px}
+.gside details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.gside summary{cursor:pointer;font:600 16px Prompt;min-height:32px}
+.pause{position:fixed;inset:0;z-index:40;background:var(--brand);color:#fff;display:grid;place-items:center;text-align:center;padding:20px}
+.pause h2{font-size:40px;margin:0 0 8px}
+</style>
 <section id="v-play" class="hide">
-  <div class="wrap">
-    <div>
-      <div class="board" id="board"></div>
-      <div class="key"><span><i style="background:var(--tw)"></i>คำ ×3</span><span><i style="background:var(--dw)"></i>คำ ×2</span><span><i style="background:var(--tl)"></i>อักษร ×3</span><span><i style="background:var(--dl)"></i>อักษร ×2</span><span>★ ช่องกลาง ตาแรกต้องผ่าน</span></div>
-      <div class="rackrow"><div class="rack" id="rack"></div></div>
-      <div class="preview" id="preview"></div>
-      <div class="ctrls">
-        <button class="btn pri" id="bPlay">ลงคำ</button>
-        <button class="btn" id="bRecall">เรียกคืน</button>
-        <button class="btn" id="bShuf">สับเบี้ย</button>
-        <button class="btn" id="bSwap">เปลี่ยนเบี้ย</button>
-        <button class="btn" id="bPass">ผ่าน</button>
-        <button class="btn" id="bChal">ชาเล้นจ์</button>
-        <button class="btn acc" id="bHint">คำใบ้</button>
+  <div id="setupScr">
+    <div class="card" id="setup">
+      <h2>เล่นกับบอท</h2>
+      <p class="lead">เลือกระดับคู่แข่ง แล้วกดเริ่ม เกมจะเปิดเป็นหน้าจอเกมเต็ม ๆ ไม่มีเมนูกวนสมาธิ</p>
+      <div class="lvls" id="lvls"></div>
+      <div class="setrow" style="margin-top:8px">
+        <label class="opt"><input type="checkbox" id="oCoach" checked> โค้ชสอนระหว่างเล่น</label>
+        <label class="opt"><input type="checkbox" id="oReal"> แบบแข่งจริง (ลงคำผิดได้ มีชาเล้นจ์)</label>
+        <label class="opt"><input type="checkbox" id="oLift" checked> ฝึกยกเบี้ยเอง</label>
+        <label class="opt"><input type="checkbox" id="oClock" checked> นาฬิกา 20 นาที/ฝั่ง</label>
+        <label class="opt"><input type="checkbox" id="oBingo" checked> โบนัสลงครบ 7 ตัว +50</label>
+        <label class="opt"><input type="checkbox" id="oPrem" checked> ใช้ช่องคูณ</label>
       </div>
-    </div>
-    <div class="side">
-      <div class="card" id="setup">
-        <h2>ตั้งค่าเกมใหม่</h2>
-        <div class="lvls" id="lvls"></div>
-        <div class="setrow" style="margin-top:8px">
-          <label class="opt"><input type="checkbox" id="oCoach" checked> โค้ชสอนระหว่างเล่น</label>
-          <label class="opt"><input type="checkbox" id="oReal"> แบบแข่งจริง (ลงคำผิดได้ มีชาเล้นจ์)</label>
-          <label class="opt"><input type="checkbox" id="oLift" checked> ฝึกยกเบี้ยเอง</label>
-          <label class="opt"><input type="checkbox" id="oClock" checked> นาฬิกา 20 นาที/ฝั่ง</label>
-          <label class="opt"><input type="checkbox" id="oBingo" checked> โบนัสลงครบ 7 ตัว +50</label>
-          <label class="opt"><input type="checkbox" id="oPrem" checked> ใช้ช่องคูณ</label>
-        </div>
-        <label for="oSet" style="display:block;margin-top:8px;font-weight:600">ชุดเบี้ย (แก้ให้ตรงกับชุดของโรงเรียนได้)</label>
-        <input type="text" id="oSet" autocomplete="off" spellcheck="false">
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;min-height:32px">ชุดเบี้ย (แก้ให้ตรงกับชุดของโรงเรียนได้)</summary>
+        <input type="text" id="oSet" autocomplete="off" spellcheck="false" aria-label="ชุดเบี้ย">
         <div id="setInfo" style="font-size:14px;color:var(--mute);margin-top:4px"></div>
-        <div class="ctrls"><button class="btn pri" id="bNew">เริ่มเกม</button><button class="btn" id="bSetDef">คืนค่าชุดเบี้ย</button></div>
-      </div>
-      <div class="card hide" id="game">
-        <div class="scorebar">
-          <div class="pl" id="p0"><div class="n">คุณ</div><div class="s" id="s0">0</div><div class="t" id="t0">20:00</div></div>
-          <div class="pl" id="p1"><div class="n" id="botname">บอท</div><div class="s" id="s1">0</div><div class="t" id="t1">20:00</div></div>
-        </div>
-        <div class="meta"><span>เบี้ยในถุง <b id="bag">0</b></span><span>ยกออกแล้ว <b id="used">0</b></span><span id="zero"></span></div>
-        <div class="ctrls"><button class="btn" id="bQuit">จบเกม / ตั้งค่าใหม่</button></div>
-      </div>
-      <div class="card coach" id="coach"><h3>โค้ช</h3><div class="msg" id="cmsg">เลือกระดับคู่แข่ง แล้วกด “เริ่มเกม”</div>
-        <div class="chk" id="chkbox"><input type="text" id="chkIn" placeholder="ตรวจคำ เช่น QI" autocomplete="off"><button class="btn" id="bChk">ตรวจ</button></div>
-        <div id="chkOut" style="margin-top:4px"></div>
-      </div>
-      <div class="card"><h3>บันทึกการเล่น</h3><ol class="log" id="log"></ol></div>
-      <div class="card"><h3>เบี้ยที่ยังไม่เห็น (ในถุง + แป้นคู่แข่ง)</h3><div class="trk" id="trk"></div></div>
+        <div class="ctrls"><button class="btn" id="bSetDef">คืนค่าชุดเบี้ย</button></div>
+      </details>
+      <div class="ctrls" style="margin-top:14px"><button class="btn pri go" id="bNew">เริ่มเกม</button><button class="btn hide" id="bResume">กลับไปเล่นเกมเดิม</button></div>
     </div>
   </div>
+  <div id="gameScr" class="hide">
+    <div class="gbar" id="game">
+      <div class="pl" id="p0"><span class="n">คุณ</span><span class="s" id="s0">0</span><span class="t" id="t0">20:00</span></div>
+      <div class="pl" id="p1"><span class="n" id="botname">บอท</span><span class="s" id="s1">0</span><span class="t" id="t1">20:00</span></div>
+      <div class="ctl"><button class="btn" id="bPause">พัก</button><button class="btn" id="bFull">เต็มจอ</button><button class="btn" id="bQuit">ออก</button></div>
+      <div class="meta"><span>เบี้ยในถุง <b id="bag">0</b></span><span>ยกออกแล้ว <b id="used">0</b></span><span id="zero"></span></div>
+    </div>
+    <div class="gwrap">
+      <div class="gmain">
+        <div class="board" id="board"></div>
+        <div class="rackrow"><div class="rack" id="rack"></div></div>
+        <div class="preview" id="preview"></div>
+        <div class="ctrls">
+          <button class="btn pri" id="bPlay">ลงคำ</button>
+          <button class="btn" id="bRecall">เรียกคืน</button>
+          <button class="btn" id="bShuf">สับเบี้ย</button>
+          <button class="btn" id="bSwap">เปลี่ยนเบี้ย</button>
+          <button class="btn" id="bPass">ผ่าน</button>
+          <button class="btn" id="bChal">ชาเล้นจ์</button>
+          <button class="btn acc" id="bHint">คำใบ้</button>
+        </div>
+      </div>
+      <div class="gside">
+        <div class="card coach" id="coach"><h3>โค้ช</h3><div class="msg" id="cmsg"></div>
+          <div class="chk" id="chkbox"><input type="text" id="chkIn" placeholder="ตรวจคำ เช่น QI" autocomplete="off" aria-label="ตรวจคำ"><button class="btn" id="bChk">ตรวจ</button></div>
+          <div id="chkOut" style="margin-top:4px"></div>
+        </div>
+        <details><summary>บันทึกการเล่น</summary><ol class="log" id="log"></ol></details>
+        <details><summary>เบี้ยที่ยังไม่เห็น (ในถุง + แป้นคู่แข่ง)</summary><div class="trk" id="trk"></div></details>
+        <div class="key"><span><i style="background:var(--tw)"></i>คำ ×3</span><span><i style="background:var(--dw)"></i>คำ ×2</span><span><i style="background:var(--tl)"></i>อักษร ×3</span><span><i style="background:var(--dl)"></i>อักษร ×2</span><span>★ ตาแรกต้องผ่าน</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pause hide" id="pauseScr"><div><h2>พักเกม</h2><p>นาฬิกาหยุดแล้ว กระดานถูกซ่อนไว้</p><button class="btn acc go" id="bUnpause" style="min-height:56px;font-size:20px;padding:10px 28px">เล่นต่อ</button></div></div>
 </section>
 
 <style>
@@ -410,11 +436,11 @@ let G=null;
 function newBag(){const b=[];for(const l in DIST)for(let i=0;i<DIST[l];i++)b.push(l);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function draw(rack){while(rack.length<RACK&&G.bag.length)rack.push(G.bag.pop())}
 function newGame(){G={bag:newBag(),racks:[[],[]],score:[0,0],time:[1200,1200],turn:Math.random()<.5?0:1,main:null,zeros:0,used:[],log:[],over:false,lvl:opt.lvl,last:null,pendingLift:null,cache:null,hintStep:0,lastBy:-1};
-  draw(G.racks[0]);draw(G.racks[1]);$('setup').classList.add('hide');$('game').classList.remove('hide');$('botname').textContent='บอท · '+LV[G.lvl].n;
+  draw(G.racks[0]);draw(G.racks[1]);enterGame();
   addLog(`เริ่มเกม · ${G.turn===0?'คุณ':'บอท'}เริ่มก่อน`);coach(G.turn===0?'ตาแรกของคุณ: วางคำผ่าน ★ กลางกระดาน เคล็ดลับ: คำแรกไม่ต้องยาว เลือกคำที่ <b>ต่อยาก</b> และเก็บ S ไว้ก่อน':'บอทเริ่มก่อน รอดูคำแรกนะ');startTurn()}
 function addLog(h){G.log.push(h);$('log').innerHTML=G.log.map(x=>`<li>${x}</li>`).join('');$('log').scrollTop=1e6}
 function coach(h){$('cmsg').innerHTML=h}
-const gp=Placer('board','rack','preview',()=>({main:G?.main||null,rack:G?G.racks[0]:[],ghost:G?.ghost,newSet:G?.newSet,liftT:G?.pendingLift?.tiles,lock:!G||G.over||G.turn!==0||G.busy,showValid:!!(G&&opt.coach&&!opt.real),idle:G&&!G.over?(G.pendingLift?'แตะเบี้ยคำเก่าที่ต้องยกออก (มีเส้นประสีแดง)':G.turn===0?'ตาคุณ · แตะเบี้ยแล้วแตะช่อง หรือแตะช่องแล้วพิมพ์ตัวอักษร':'บอทกำลังคิด…'):'',onCellExtra:liftTap}));
+const gp=Placer('board','rack','preview',()=>({main:G?.main||null,rack:G?G.racks[0]:[],ghost:G?.ghost,newSet:G?.newSet,liftT:G?.pendingLift?.tiles,lock:!G||G.over||G.turn!==0||G.busy,showValid:!!(G&&opt.coach&&!opt.real),idle:G&&!G.over?(G.pendingLift?'แตะเบี้ยคำเก่าที่ต้องยกออก (มีเส้นประสีแดง)':G.turn===0?(G.lastBy===1&&G.last?`บอทลง ${esc(G.last.w)} ${G.last.score} แต้ม · ตาคุณ`:'ตาคุณ · แตะเบี้ยแล้วแตะช่อง หรือแตะช่องแล้วพิมพ์ตัวอักษร'):'บอทกำลังคิด…'):'',onCellExtra:liftTap}));
 function liftTap(r,c){if(!G||!G.pendingLift)return false;const pl=G.pendingLift;const i=pl.tiles.findIndex(t=>t.r===r&&t.c===c);
   if(i>=0){const t=pl.tiles.splice(i,1)[0];G.used.push(t.o);if(!pl.tiles.length){G.pendingLift=null;coach(pl.after);G.ghost=null}else coach(`ยกถูกต้อง! เหลืออีก ${pl.tiles.length} ตัว`);gp.render();updUI();return true}
   if(cellsOf(G.main).some(x=>x.r===r&&x.c===c)){coach('ตัวนี้เป็นส่วนหนึ่งของ <b>คำใหม่</b> ห้ามยก · ยกเฉพาะตัวที่มีเส้นประสีแดง');return true}return true}
@@ -431,7 +457,7 @@ let tick=null;
 function startTurn(){if(G.over)return;G.hintStep=0;G.ghost=null;G.cache=null;updUI();gp.render();
   if(G.turn===1){G.busy=true;updUI();gp.render();setTimeout(botTurn,700+Math.random()*1300)}
   else{G.busy=false;if(opt.coach&&!G.pendingLift)setTimeout(()=>{if(G&&G.turn===0&&!G.over){G.cache=gen(G.main,G.racks[0],false).sort((a,b)=>b.score-a.score);if(!G.cache.length)coach('ตานี้ไม่มีคำที่ลงได้เลย ลอง <b>เปลี่ยนเบี้ย</b> (ถ้าถุงมีอย่างน้อย 7 ตัว) หรือ <b>ผ่าน</b>')}},30)}
-  clearInterval(tick);let lastT=performance.now();tick=setInterval(()=>{const now=performance.now();if(G&&!G.over&&opt.clock&&!document.hidden)G.time[G.turn]-= (now-lastT)/1000;lastT=now;if(G)updUI()},250)}
+  clearInterval(tick);let lastT=performance.now();tick=setInterval(()=>{const now=performance.now();if(G&&!G.over&&!G.paused&&opt.clock&&!document.hidden)G.time[G.turn]-= (now-lastT)/1000;lastT=now;if(G)updUI()},250)}
 function applyMove(m,who){
   // remove tiles from rack
   const rack=G.racks[who];for(const t of m.tiles)if(t.n){const i=rack.indexOf(t.o||(t.b?'?':t.l));if(i>=0)rack.splice(i,1)}
@@ -454,7 +480,7 @@ function finishMove(m,who,extra=''){
 function coachBot(h){const f=G._fb?G._fb.replace('<br>…บอทกำลังคิด','')+'<hr style="border:0;border-top:1px solid var(--line)">':'';G._fb='';coach(f+h)}
 function botWhy(m){const e=extInfo(m.w,m.r,m.c,m.d);let s='';if(G.lvl>=3)s=` · <br>ทำไมบอทเลือกคำนี้: คู่แข่งต่อยาวได้เพียง ${e.n} แบบ`;else s=` · คำนี้ต่อยาวได้ ${e.n} แบบ`;if(e.ex.length)s+=` เช่น ${esc(e.ex.slice(0,3).join(', '))}`;return s}
 function zeroTurn(who,txt){G.zeros++;addLog(`${who===0?'คุณ':'บอท'}: ${txt}`);if(G.zeros>=6){endGame(-1);return}G.turn=1-who;startTurn()}
-function botTurn(){if(!G||G.over)return;const t0=performance.now();const rack=G.racks[1];const L=G.lvl;
+function botTurn(){if(!G||G.over)return;if(G.paused){setTimeout(botTurn,600);return}const t0=performance.now();const rack=G.racks[1];const L=G.lvl;
   let ms=gen(G.main,rack,L<=1);let pick=null;
   if(L===0)ms=ms.filter(m=>m.w.length<=5);
   if(ms.length){ms.sort((a,b)=>b.score-a.score);
@@ -505,10 +531,17 @@ function endGame(who){G.over=true;clearInterval(tick);let s='';const rs=[0,1].ma
   const d=G.score[0]-G.score[1];const res=d>0?'คุณชนะ!':d<0?'บอทชนะ':'เสมอ';
   addLog(`<b>จบเกม · ${res}</b> ${G.score[0]} : ${G.score[1]}`);updUI();gp.render();
   info(`<h2>${res}</h2><p>คุณ <b>${G.score[0]}</b> : บอท <b>${G.score[1]}</b></p><p>${s}</p><p>ผลต่าง ${Math.abs(d)} แต้ม${Math.abs(d)>100?' (ในการแข่งนับไม่เกิน 100)':''} · ${d>0?'ได้ 2 คะแนน':d<0?'ได้ 0 คะแนน':'ได้ 1 คะแนน'}</p>`,'ปิด');
-  coach(`จบเกมแล้ว ${res} กด “จบเกม / ตั้งค่าใหม่” เพื่อเล่นอีกรอบ หรือลองขยับระดับบอท`)}
+  coach(`จบเกมแล้ว ${res} กด <b>ออก</b> เพื่อตั้งค่าเกมใหม่ หรือลองขยับระดับบอท`)}
 // buttons
-$('bNew').onclick=()=>{const ps=parseSet($('oSet').value);if(ps.total>=14&&!ps.bad.length){opt.set=$('oSet').value.trim();DIST=ps.d;FIX=ps.f;distUI()}opt.coach=$('oCoach').checked;opt.real=$('oReal').checked;opt.lift=$('oLift').checked;opt.clock=$('oClock').checked;opt.bingo=$('oBingo').checked;opt.prem=$('oPrem').checked;saveOpt();$('log').innerHTML='';newGame()};
-$('bQuit').onclick=()=>{clearInterval(tick);G=null;$('setup').classList.remove('hide');$('game').classList.add('hide');gp.recall();coach('เลือกระดับคู่แข่ง แล้วกด “เริ่มเกม”')};
+$('bNew').onclick=()=>{$('bResume').classList.add('hide');const ps=parseSet($('oSet').value);if(ps.total>=14&&!ps.bad.length){opt.set=$('oSet').value.trim();DIST=ps.d;FIX=ps.f;distUI()}opt.coach=$('oCoach').checked;opt.real=$('oReal').checked;opt.lift=$('oLift').checked;opt.clock=$('oClock').checked;opt.bingo=$('oBingo').checked;opt.prem=$('oPrem').checked;saveOpt();$('log').innerHTML='';newGame()};
+function enterGame(){$('botname').textContent='บอท · '+LV[G.lvl].n;$('setupScr').classList.add('hide');$('gameScr').classList.remove('hide');document.body.classList.add('focus');scrollTo(0,0)}
+function leaveGame(){if(G&&!G.over)G.paused=true;$('gameScr').classList.add('hide');$('setupScr').classList.remove('hide');document.body.classList.remove('focus');$('bResume').classList.toggle('hide',!(G&&!G.over));try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+$('bQuit').onclick=()=>{gp.recall();leaveGame()};
+$('bResume').onclick=()=>{if(!G)return;G.paused=false;enterGame();updUI();gp.render()};
+$('bPause').onclick=()=>{if(!G||G.over)return;G.paused=true;$('pauseScr').classList.remove('hide')};
+$('bUnpause').onclick=()=>{if(G)G.paused=false;$('pauseScr').classList.add('hide')};
+$('bFull').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{$('bFull').classList.add('hide')})}catch(e){$('bFull').classList.add('hide')}};
+if(!document.fullscreenEnabled)$('bFull').classList.add('hide');
 $('bPlay').onclick=()=>{if(gp.xmode){doSwap();return}playerSubmit()};
 $('bRecall').onclick=()=>{if(gp.xmode){gp.xmode=false;gp.xsel.clear();$('bSwap').textContent='เปลี่ยนเบี้ย';$('bPlay').textContent='ลงคำ'}gp.recall()};
 $('bShuf').onclick=()=>gp.shuffle();
@@ -574,7 +607,7 @@ $('pShow').onclick=()=>{PZ.done=true;PZ.ghost=PZ.best[0].tiles.filter(t=>t.n);pp
 
 // ---------- routing, keys, boot ----------
 const views=['play','learn','puzzle','rules'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'play';for(const x of views)$('v-'+x).classList.toggle('hide',x!==v||!WORDS.length);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));route.v=v;
+function route(){if(location.hash.slice(1)!=='play'&&document.body.classList.contains('focus')){document.body.classList.remove('focus')}const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'play';for(const x of views)$('v-'+x).classList.toggle('hide',x!==v||!WORDS.length);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));route.v=v;
   if(!WORDS.length)return;if(v==='learn'&&!$('lTitle').textContent)lesson(0);if(v==='puzzle'&&!PZ.main)puzzle();}
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if($('modal').classList.contains('hide')===false)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const P={play:gp,learn:lp,puzzle:pp}[route.v];if(!P)return;
@@ -588,7 +621,7 @@ lvls();
 async function load(url,track){const r=await fetch(url);if(!r.ok)throw new Error(url);if(!track)return r.text();const rd=r.body.getReader();const parts=[];let n=0;while(true){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('lp').textContent=Math.round(n/1024)}const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return new TextDecoder().decode(all)}
 function snap(){return{G:G?{...G,newSet:G.newSet?[...G.newSet]:null,cache:null,busy:false,ghost:null}:null}}
 window.claude?.hot?.snapshot?.(snap);
-function restore(d){if(!d||!d.G)return;G=d.G;G.newSet=G.newSet?new Set(G.newSet):null;$('setup').classList.add('hide');$('game').classList.remove('hide');$('botname').textContent='บอท · '+LV[G.lvl].n;$('log').innerHTML=G.log.map(x=>`<li>${x}</li>`).join('');if(!G.over){if(G.turn===1)G.busy=false;startTurn()}else updUI()}
+function restore(d){if(!d||!d.G)return;G=d.G;G.newSet=G.newSet?new Set(G.newSet):null;G.paused=false;if(route.v==='play')enterGame();$('log').innerHTML=G.log.map(x=>`<li>${x}</li>`).join('');if(!G.over){if(G.turn===1)G.busy=false;startTurn()}else updUI()}
 Promise.all([load('words.txt',true),load('common.txt',false)]).then(([w,c])=>{buildDict(w,c);$('loading').remove();gp.render();route();try{const h=window.claude?.hot;if(h?.ready)h.ready(restore);else restore(h?.data)}catch(e){}window.CW={gen,analyze,extInfo,LS,isWord,gp,playerSubmit,get G(){return G}}}).catch(e=>{$('loading').textContent='โหลดพจนานุกรมไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'});
 route();
 }
