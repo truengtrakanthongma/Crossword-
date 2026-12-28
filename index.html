@@ -184,14 +184,34 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 .gtools{display:flex;gap:6px}
 .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center}
 .ib:hover{background:var(--panel2)}
-@media(max-width:700px){.gbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.vs{display:none}.gtools{grid-column:1/-1;justify-content:flex-end;order:-1}.pl .av{display:none}.pl .s{font-size:24px}}
-.gwrap{display:grid;grid-template-columns:minmax(0,auto) minmax(280px,380px);gap:20px;justify-content:center;align-items:start;max-width:1240px;margin:0 auto}
-.gmain{width:min(100%,calc(100vh - 370px),640px);min-width:min(100%,320px);margin:0 auto}
-@media(max-width:960px){.gwrap{grid-template-columns:minmax(0,1fr)}.gmain{width:min(100%,calc(100vh - 290px));min-width:min(100%,300px)}}
-.tools{display:flex;gap:6px;margin-top:10px}.tools .btn{flex:1 1 0}.tools .btn.pri{flex:1.9 1 0}
-.tools .btn{flex-direction:column;gap:2px;padding:6px 4px;font-size:13px;min-height:56px}
-.tools .btn.pri{font-size:16px;flex-direction:row;padding:8px 20px;gap:8px}
-@media(max-width:560px){.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.tools .btn{font-size:12px;padding:6px 2px}.tools .btn.pri{grid-column:1/-1;font-size:17px}}
+@media(max-width:700px){.gbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:8px}.vs{display:none}.gtools{flex-direction:column;gap:4px}.gtools .ib{width:38px;height:34px;border-radius:10px}#bFull{display:none}.pl{padding:6px 8px;gap:6px;flex-wrap:wrap}.pl .av{display:none}.pl .s{font-size:24px}.pl .t{font-size:14px;padding:2px 8px}}
+.gwrap{display:grid;grid-template-columns:auto minmax(300px,380px);gap:20px;justify-content:center;align-items:start;max-width:1240px;margin:0 auto}
+.gboard{width:min(calc(100vh - 120px),calc(100vw - 460px),760px);min-width:240px}
+.gcol{display:grid;gap:0;align-content:start}
+.gcol .rackrow{margin-top:0}
+.gcol .gside{margin-top:14px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.tools .btn{flex-direction:column;gap:2px;padding:6px 4px;font-size:13px;min-height:54px;white-space:nowrap}
+.tools .btn.pri{grid-column:1/-1;flex-direction:row;font-size:17px;gap:8px;min-height:52px}
+/* portrait tablets and phones: one column */
+@media(max-width:1024px) and (orientation:portrait),(max-width:700px){
+ .gwrap{grid-template-columns:minmax(0,1fr)}
+ .gboard{width:min(100%,max(calc(100vh - 380px),320px));min-width:0;margin:0 auto}
+ .gcol{width:min(100%,640px);margin:0 auto}
+ .gcol .rackrow{margin-top:12px}
+ .tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .tools .btn{font-size:12px;padding:6px 2px}
+}
+@media(max-width:560px){.gboard{width:100%}}
+/* short landscape screens (phones turned sideways) */
+@media(max-height:560px) and (orientation:landscape){
+ .gbar{margin-bottom:6px}.pl{padding:4px 10px}.pl .av{display:none}.pl .s{font-size:22px}.vs{display:none}
+ .gbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .gboard{width:min(calc(100vh - 70px),calc(100vw - 420px))}
+ .gwrap{gap:12px;grid-template-columns:auto minmax(280px,360px)}
+ .rack{padding:6px;gap:6px}.tools .btn{min-height:44px}.tools .btn.pri{min-height:44px}.kbd{display:none}
+ .pane{max-height:40vh}
+}
 .kbd{font-size:13px;color:var(--mute);margin-top:8px}
 .kbd kbd{font:600 12px "IBM Plex Sans Thai";border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--panel)}
 @media(hover:none){.kbd{display:none}}
@@ -221,8 +241,8 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
       </div>
     </div>
     <div class="gwrap">
-      <div class="gmain">
-        <div class="board" id="board"></div>
+      <div class="gboard"><div class="board" id="board"></div></div>
+      <div class="gcol">
         <div class="rackrow"><div class="rack" id="rack"></div></div>
         <div class="preview" id="preview"></div>
         <div class="tools">
@@ -235,7 +255,6 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
           <button class="btn acc" id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>คำใบ้</button>
         </div>
         <div class="kbd">แตะช่องแล้วพิมพ์ตัวอักษรได้ · แตะช่องเดิมซ้ำเพื่อเปลี่ยนทิศ · <kbd>Enter</kbd> ลงคำ · <kbd>Esc</kbd> เรียกคืน · <kbd>Backspace</kbd> ถอยหนึ่งตัว</div>
-      </div>
       <div class="gside">
         <div class="seg" id="seg"><button class="on" data-p="pC">โค้ช</button><button data-p="pL">บันทึก</button><button data-p="pT">นับเบี้ย</button></div>
         <div class="pane coach" id="pC"><div id="coach"><div class="msg" id="cmsg"></div>
@@ -245,6 +264,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
         <div class="pane hide" id="pL"><ol class="log" id="log"></ol></div>
         <div class="pane hide" id="pT"><p style="margin:0 0 8px;color:var(--mute);font-size:14px">เบี้ยที่ยังไม่เห็น = ในถุง + แป้นคู่แข่ง</p><div class="trk" id="trk"></div></div>
       </div>
+      </div>
     </div>
   </div>
   <div class="pause hide" id="pauseScr"><div><h2>พักเกม</h2><p>นาฬิกาหยุดแล้ว กระดานถูกซ่อนไว้</p><button class="btn acc" id="bUnpause" style="min-height:56px;font-size:20px;padding:10px 28px">เล่นต่อ</button></div></div>
@@ -253,7 +273,8 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 <style>
 .learn{display:grid;grid-template-columns:220px minmax(0,560px) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:1200px){.learn{grid-template-columns:minmax(0,560px) minmax(0,1fr)}.learn .lessons{grid-column:1/-1;display:flex;overflow-x:auto}}
-@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+.learn.pz{grid-template-columns:minmax(0,560px) minmax(0,1fr)}
+@media(max-width:900px){.learn,.learn.pz{grid-template-columns:minmax(0,1fr)}}
 .lessons{display:grid;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:var(--shadow)}
 .lessons button{flex:none;text-align:left;min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--ink);padding:8px 12px;font-weight:600;display:flex;gap:8px;align-items:center}
 .lessons button:hover{background:var(--panel2)}
@@ -278,7 +299,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
 </section>
 
 <section id="v-puzzle" class="hide">
-  <div class="learn" style="grid-template-columns:minmax(0,560px) minmax(0,1fr)">
+  <div class="learn pz">
     <div>
       <div class="board" id="pboard"></div>
       <div class="rackrow"><div class="rack" id="prack"></div></div>
